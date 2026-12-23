@@ -1,0 +1,58 @@
+name: Release Alpha 7
+on:
+  push:
+    tags: ['v0.1.0-alpha.7']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the portable app
+        shell: powershell
+        run: |
+          .\build.ps1 -Alpha7
+          if (!(Test-Path bin-alpha7\CircleSnip.exe)) { throw "Missing executable" }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Compress-Archive -Path bin-alpha7\* -DestinationPath "dist\CircleSnip-$env:GITHUB_REF_NAME-win-x64.zip"
+          Copy-Item docs\media\CircleSnip.mp4,docs\RELEASE.md -Destination dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable
+      - name: Check archive and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          zip="CircleSnip-$GITHUB_REF_NAME-win-x64.zip"
+          unzip -t "$zip"
+          sha256sum "$zip" CircleSnip.mp4 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" "$zip" CircleSnip.mp4 SHA256SUMS.txt \
+            --verify-tag --prerelease --title "CircleSnip · Alpha 7" --notes-file RELEASE.md
+          gh release view "$GITHUB_REF_NAME" --json url,isPrerelease,assets
+          mkdir check
+          gh release download "$GITHUB_REF_NAME" --dir check
+          cd check
+          sha256sum -c ../SHA256SUMS.txt
+          cmp SHA256SUMS.txt ../SHA256SUMS.txt
