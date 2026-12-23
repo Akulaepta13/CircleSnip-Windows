@@ -1,6 +1,7 @@
 ﻿param([switch]$Test,[switch]$Lab,[switch]$PartsOnly,[switch]$Next,[switch]$Alpha3,[switch]$Alpha4,[switch]$Alpha5,[switch]$Alpha6,[switch]$Alpha7)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+$null=[xml][IO.File]::ReadAllText("$PSScriptRoot\src\Guide.xaml")
 $bin=if($Alpha7){'bin-alpha7'}elseif($Alpha6){'bin-alpha6'}elseif($Alpha5){'bin-alpha5'}elseif($Alpha4){'bin-alpha4'}elseif($Alpha3){'bin-alpha3'}elseif($Next){'bin-next'}else{'bin'}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 New-Item -Path $bin,packages -ItemType Directory -Force | Out-Null
@@ -23,10 +24,13 @@ function Restore-PackageFile($name,$version,$hash,$entries){
 Restore-PackageFile microsoft.web.webview2 1.0.4402.50 CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B @('lib/net462/Microsoft.Web.WebView2.Core.dll','lib/net462/Microsoft.Web.WebView2.Wpf.dll','runtimes/win-x64/native/WebView2Loader.dll','LICENSE.txt','NOTICE.txt')
 Restore-PackageFile zxing.net 0.16.11 7D39234D668E558B3D374D18116ED57021D7C0DF482801F1E1DB4F1DB9314EC3 @('lib/net48/zxing.dll')
 Copy-Item docs\ZXing-LICENSE.txt,GUIDE.ru.md,PLAN.md,BRAND.md,LICENSE -Destination $bin -Force
-New-Item -ItemType Directory -Path $bin\docs\media -Force | Out-Null
-Copy-Item docs\media\cover.jpg -Destination $bin\docs\media -Force
+New-Item -ItemType Directory -Path $bin\docs -Force | Out-Null
+$repo='Akulaepta13/CircleSnip-Windows'
+$tag='v1.0.1'
 foreach($page in 'README.md','README.ru.md'){
-    $content=[IO.File]::ReadAllText("$PSScriptRoot\$page").Replace('(docs/DEMO.md)', '(https://github.com/Akulaepta13/CircleSnip-Windows/blob/v1.0.0/docs/DEMO.md)').Replace('(docs/BUILD.md', '(https://github.com/Akulaepta13/CircleSnip-Windows/blob/v1.0.0/docs/BUILD.md')
+    $content=[IO.File]::ReadAllText("$PSScriptRoot\$page")
+    $content=$content.Replace('(docs/media/', "(https://raw.githubusercontent.com/$repo/$tag/docs/media/")
+    $content=$content.Replace('(docs/', "(https://github.com/$repo/blob/$tag/docs/")
     [IO.File]::WriteAllText("$PSScriptRoot\$bin\$page",$content)
 }
 Copy-Item docs\ZXing-LICENSE.txt,docs\MEASUREMENTS.md,docs\ALPHA4.md,docs\ALPHA5.md,docs\ALPHA6.md,docs\ALPHA7.md,docs\benchmark.csv -Destination $bin\docs -Force

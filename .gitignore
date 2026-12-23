@@ -15,6 +15,7 @@
 *.zip
 *.mp4
 !docs/media/CircleSnip.mp4
+!docs/media/ScreenPick.mp4
 *.png
 !src/Dove.png
 *.jpg

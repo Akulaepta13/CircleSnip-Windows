@@ -1,25 +1,40 @@
 # Krusofiya ScreenPick
 
-Capture a highlight, copy a subtitle or look up an object without leaving the window you’re in.
+Capture a highlight, copy subtitles or look up an object without leaving the video.
 
-### [↓ Install for Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/Krusofiya-ScreenPick-1.0.0-x64-Setup.exe)  ·  [Portable ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/Krusofiya-ScreenPick-1.0.0-x64-Portable.zip)
+**[↓ Install for Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/Krusofiya-ScreenPick-1.0.1-x64-Setup.exe)**　·　[Portable ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/Krusofiya-ScreenPick-1.0.1-x64-Portable.zip)　·　[What’s new in 1.0.1](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.1)　·　[Русский](README.ru.md)
 
-[Русский](README.ru.md)　·　[Watch the demo](docs/DEMO.md)　·　[What’s new in 1.0](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.0)
+[![Win + Shift + S brings up ScreenPick as waves of light trace the screen edges](docs/media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/ScreenPick.mp4)
 
-[![ScreenPick capture toolbar above a snowy fjord](docs/media/cover.jpg)](docs/DEMO.md)
+**[Watch all seven lessons · 1080p60 · 39 s](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/ScreenPick.mp4)**　·　[Search, translation and screen recording](docs/DEMO.md)
 
-## Make it your screenshot shortcut
+## Your first screenshot
 
-1. Run **Setup** and click **Install**. No administrator account needed.
-2. Try the gestures on the sample photo. Choose **Вместо «Ножниц»** to start at sign-in or **Только попробовать** to try it for this session.
-3. Press **Win + Shift + S** or **PrtSc**. Left-drag to capture. Hold **Shift** to edit first.
+1. Run **Setup** and click **Install**. No admin rights needed. The app interface is in Russian.
+2. Try the gestures on the sample photo. Choose **Использовать ScreenPick по умолчанию** to enable Snipping Tool shortcuts and start ScreenPick at sign-in.
+3. Press **Win + Shift + S** or **PrtSc**. Drag with the left mouse button, then press **Ctrl + V** to paste your screenshot.
 
-**Right-drag from a word** to select text. **Right-drag from an image** to immediately send the crop to Google Lens. To stay offline, check **Работать без Google** before starting. **Win + Shift + T** selects text locally.
+| Capture a region | Point and blur |
+| --- | --- |
+| ![The selected mountain peak shrinks into a thumbnail](docs/media/capture.webp) | ![An arrow points to the summit and a brush blurs the caption](docs/media/edit.webp) |
+| Click the thumbnail to edit your screenshot. | Hold **Shift** as you drag to open the editor right away. |
+| **Copy subtitles** | **Search by image** |
+| ![Selecting and copying the words Northern lights](docs/media/copy.webp) | ![Practice selection of a mountain for Lens](docs/media/lens.webp) |
+| Right-drag from a word or press **Win + Shift + T** to select text. | Right-drag from the background. Releasing the button sends the selection to **Google Lens**. |
 
-**Win + Shift + R** records silent video with [FFmpeg](docs/BUILD.md#recording). Without FFmpeg the shortcut stays with Windows.
+The lessons simulate search results offline. To disable Google search and translation in the app, check **Работать без Google** on first launch.
 
-**Back to Snipping Tool** · Open **ScreenPick Settings** in Start and choose **Выйти из ScreenPick**. Turn off login startup under **Интерфейс → Запуск** to keep it off. Windows Snipping Tool remains installed.
+<details>
+<summary>Updates, Windows defaults and restoring Snipping Tool</summary>
 
-Windows 10 (1809+) or 11 x64 · .NET Framework 4.8 · Russian interface · WebView2 Runtime for Google. The build is unsigned. Windows may display a warning. [Verify SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/SHA256SUMS.txt).
+Before updating, finish any recording and save your edits. Open **ScreenPick Settings** from Start and select **Выйти из ScreenPick** to quit. Run the new installer.
 
-[Build & test](docs/BUILD.md) · [Roadmap](PLAN.md) · [Issues](https://github.com/Akulaepta13/CircleSnip-Windows/issues) · [MIT](LICENSE) · [Brand terms](BRAND.md)
+To handle capture requests from other apps, open **ScreenPick Settings → Клавиши → Выбрать в Windows** after installation and choose ScreenPick for `MS-SCREENCLIP`. This is optional. The keyboard shortcuts work independently.
+
+To go back to Snipping Tool, turn off its shortcuts in ScreenPick. If you changed the `MS-SCREENCLIP` handler, restore Snipping Tool in Windows Settings before uninstalling.
+
+</details>
+
+Windows 10 (1809+) or 11 x64 · .NET Framework 4.8 · Russian UI. Google needs WebView2. Silent MP4 recording needs [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). The build is unsigned. Windows may show a warning. [SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/SHA256SUMS.txt)
+
+[Guide in Russian](GUIDE.ru.md) · [Build & test](docs/BUILD.md) · [Roadmap](PLAN.md) · [Issues](https://github.com/Akulaepta13/CircleSnip-Windows/issues) · [MIT](LICENSE) · [Brand terms](BRAND.md)

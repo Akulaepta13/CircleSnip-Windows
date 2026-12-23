@@ -11,9 +11,11 @@ sealed partial class Motion {
 #if PREFERENCES_TEST
     const string Wake=@"Local\Krusofiya.ScreenPick.Test.Activate";
     const string SettingsSignal=@"Local\Krusofiya.ScreenPick.Test.Settings";
+    const string VideoSignal=@"Local\Krusofiya.ScreenPick.Test.Video";
 #else
     const string Wake=@"Local\Krusofiya.CircleSnip.Activate";
     const string SettingsSignal=@"Local\Krusofiya.ScreenPick.Settings";
+    const string VideoSignal=@"Local\Krusofiya.ScreenPick.Video";
 #endif
     const int SleepNormal=41,SleepLocal=42;
 
@@ -43,12 +45,20 @@ sealed partial class Motion {
             }
         }
         bool owner,newSettings;
+        string clip=null;
+        if(args.Length>0 && args[0]=="--screenclip"){
+            clip=DefaultCapture.ActionFor(args);
+            if(clip==null)return;
+            args=new string[0];
+        }
         bool prefs=Array.IndexOf(args,"--settings")>=0;
         bool install=Array.IndexOf(args,"--install")>=0;
         using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,Wake,out owner))
+        using(var videoWake=new EventWaitHandle(false,EventResetMode.AutoReset,VideoSignal))
         using(var settingsWake=new EventWaitHandle(false,EventResetMode.AutoReset,SettingsSignal,out newSettings)){
             if(!owner){
                 if(install)Forms.MessageBox.Show("Выйдите из уже работающей копии через настройки, затем откройте ScreenPick в меню «Пуск».","Krusofiya ScreenPick");
+                else if(clip=="video")videoWake.Set();
                 else if(prefs){
                     if(newSettings)Forms.MessageBox.Show("Сначала закройте CircleSnip через настройки.","Krusofiya ScreenPick");
                     else settingsWake.Set();
@@ -59,12 +69,12 @@ sealed partial class Motion {
             if(Array.IndexOf(args,"--warm")>=0){RunSession(wake,args,"warm");return;}
 #endif
             bool background=Array.IndexOf(args,"--tray")>=0 || Array.IndexOf(args,"--background")>=0;
-            string initial=prefs?"settings":!background && NeedsGuide()?"welcome":"capture";
+            string initial=prefs?"settings":!background && NeedsGuide()?"welcome":clip??"capture";
             bool local=false;
             string flags=(Array.IndexOf(args,"--enter")>=0?" --enter":"")+(Array.IndexOf(args,"--engine")>=0?" --engine":"");
             while(true){
                 string options=flags+(local?" --local":"");
-                using(var child=background?WaitForShortcut(wake,settingsWake,options):StartSession(initial,options,false)){
+                using(var child=background?WaitForShortcut(wake,settingsWake,videoWake,options):StartSession(initial,options,false)){
                     if(child==null)return;
                     child.WaitForExit();
                     if(child.ExitCode!=SleepNormal && child.ExitCode!=SleepLocal){
@@ -83,7 +93,7 @@ sealed partial class Motion {
             "--session "+action+options+(immediate?" --frame":"")){UseShellExecute=false,
             RedirectStandardInput=immediate,RedirectStandardOutput=immediate,CreateNoWindow=true});
     }
-    static Process WaitForShortcut(EventWaitHandle wake,EventWaitHandle settingsWake,string options){
+    static Process WaitForShortcut(EventWaitHandle wake,EventWaitHandle settingsWake,EventWaitHandle videoWake,string options){
         string[] settings=new string[0];
         string key="";bool enabled=true;
         try{if(File.Exists(settingsFile))settings=File.ReadAllLines(settingsFile);
@@ -102,11 +112,12 @@ sealed partial class Motion {
             if(enabled)bindings.Snipping(next);
             var registration=Listen(wake,capture);
             var preferences=Listen(settingsWake,()=>next("settings"));
+            var video=Listen(videoWake,()=>next("video"));
             try{Dispatcher.PushFrame(loop);}
-            finally{registration.Unregister(null);preferences.Unregister(null);}
+            finally{registration.Unregister(null);preferences.Unregister(null);video.Unregister(null);}
             if(request==null)return null;
             bindings.Bind("");
-            if(request=="settings")return StartSession(request,options,false);
+            if(request=="settings" || request=="video")return StartSession(request,options,false);
             bindings.Cancel=first.Cancel;
             try{first.Open(request,invoked,key);}
             catch(InvalidOperationException){return StartSession(request,options,false);}
@@ -117,13 +128,18 @@ sealed partial class Motion {
         }
     }
 
-    static void WaitForFirstFrame(){
-        // Rendering fires before composition. Keep the native cover until the next frame.
+    static void WaitForFrame(int frames){
+        // Rendering precedes composition. Multiple callbacks can share the same timestamp.
         var painted=new DispatcherFrame();
         var fallback=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(85)};
         fallback.Tick+=delegate{painted.Continue=false;};
-        int frames=0;
-        EventHandler next=delegate{if(++frames==3)painted.Continue=false;};
+        TimeSpan? previous=null;
+        EventHandler next=(s,e)=>{
+            var time=((RenderingEventArgs)e).RenderingTime;
+            if(time==previous)return;
+            previous=time;
+            if(--frames==0)painted.Continue=false;
+        };
         CompositionTarget.Rendering+=next;
         fallback.Start();
         try{Dispatcher.PushFrame(painted);}
@@ -162,6 +178,9 @@ sealed partial class Motion {
             ui.earlyFrame=early;ui.earlyButtonFree=free;ui.previous=source;
         }
         var settingsWake=new EventWaitHandle(false,EventResetMode.AutoReset,SettingsSignal);
+        var videoWake=new EventWaitHandle(false,EventResetMode.AutoReset,VideoSignal);
+        Action openVideo=delegate{if(!ui.Recording)ui.VideoMode();};
+        var video=Listen(videoWake,openVideo);
         var registration=Listen(wake,ui.Capture);
         var preferences=Listen(settingsWake,ui.OpenPrefs);
         var idle=new DispatcherTimer(DispatcherPriority.ApplicationIdle){Interval=TimeSpan.FromSeconds(1)};
@@ -198,11 +217,12 @@ sealed partial class Motion {
                     break;
                 case "settings":ui.OpenPrefs();break;
                 case "capture":ui.Capture();break;
+                case "video":openVideo();break;
                 case "extra":ui.ActivateKey(ui.shortcut);break;
                 default:ui.ActivateKey(request);break;
             }
             if(pipe!=null){
-                WaitForFirstFrame();
+                WaitForFrame(2);
                 var first=FirstGesture.Read(pipe);
                 pipe.Dispose();
                 if(first.button<0 || !ui.host.IsVisible){
@@ -210,6 +230,8 @@ sealed partial class Motion {
                     return;
                 }
                 first.Apply(ui);
+                // Keep the native image behind the newly raised window until DWM presents it.
+                if(ui.host.IsVisible && !ui.closingPanel && !ui.closed)WaitForFrame(2);
                 Console.WriteLine("shown");pipe=null;
             }
             if(request!="warm")idle.Start();
@@ -220,6 +242,7 @@ sealed partial class Motion {
         }finally{
             if(pipe!=null)pipe.Dispose();
             idle.Stop();registration.Unregister(null);preferences.Unregister(null);settingsWake.Dispose();
+            video.Unregister(null);videoWake.Dispose();
             ui.CloseRecording();ui.keys.Dispose();
         }
     }

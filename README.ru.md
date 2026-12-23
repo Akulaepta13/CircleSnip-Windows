@@ -1,25 +1,40 @@
 # Krusofiya ScreenPick
 
-Сними момент из игры, скопируй субтитры или найди предмет из ролика прямо поверх видео.
+Сними момент из игры, скопируй субтитры или найди предмет из видео прямо поверх плеера.
 
-### [↓ Установить для Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/Krusofiya-ScreenPick-1.0.0-x64-Setup.exe)  ·  [Скачать ZIP без установки](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/Krusofiya-ScreenPick-1.0.0-x64-Portable.zip)
+**[↓ Установить для Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/Krusofiya-ScreenPick-1.0.1-x64-Setup.exe)**　·　[Без установки · ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/Krusofiya-ScreenPick-1.0.1-x64-Portable.zip)　·　[Что нового в 1.0.1](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.1)　·　[English](README.md)
 
-[English](README.md)　·　[Посмотреть демо](docs/DEMO.md)　·　[Что нового в 1.0](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.0)
+[![Win + Shift + S открывает панель ScreenPick. По краям экрана пробегают цветные волны](docs/media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/ScreenPick.mp4)
 
-[![Панель ScreenPick над снежным фьордом](docs/media/cover.jpg)](docs/DEMO.md)
+**[Смотреть все семь уроков · 1080p60 · 39 с](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/ScreenPick.mp4)**　·　[Поиск, перевод и запись видео](docs/DEMO.md)
 
-## Как заменить «Ножницы»
+## Первый снимок
 
 1. Запусти **Setup** и нажми **Установить**. Права администратора не нужны.
-2. Попробуй жесты на учебном кадре. Выбери **Вместо «Ножниц»** для запуска при входе в Windows или **Только попробовать** до выхода из приложения.
-3. Нажми **Win + Shift + S** или **PrtSc**. Выдели область левой кнопкой. Удерживай **Shift**, чтобы сначала открыть редактор.
+2. Попробуй жесты на учебном фото. Нажми **Использовать ScreenPick по умолчанию**, чтобы включить клавиши «Ножниц» и запуск при входе в Windows.
+3. Нажми **Win + Shift + S** или **PrtSc**. Выдели область левой кнопкой. Снимок уже можно вставить через **Ctrl + V**.
 
-**ПКМ от слова** выделяет текст. **ПКМ от картинки** сразу отправляет фрагмент в Google Lens. Для локальной работы на первом экране отметь **Работать без Google**. Для выделения текста есть **Win + Shift + T**.
+| Снимок и миниатюра | Стрелка и размытие |
+| --- | --- |
+| ![Выделенная вершина превращается в миниатюру](docs/media/capture.webp) | ![Стрелка указывает на вершину, кисть размывает надпись](docs/media/edit.webp) |
+| Щёлкни по миниатюре, чтобы открыть редактор. | Зажми **Shift** при выделении, чтобы сразу перейти к правкам. |
+| **Текст из кадра** | **Поиск по картинке** |
+| ![Выделение и копирование слов Northern lights](docs/media/copy.webp) | ![Учебный пример выделения горы для Lens](docs/media/lens.webp) |
+| Начни правой кнопкой на слове. Для текста есть и **Win + Shift + T**. | Начни правой кнопкой на фоне. Когда отпустишь её, фрагмент уйдёт в **Google Lens**. |
 
-**Win + Shift + R** записывает видео без звука через [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). Без него сочетание остаётся у Windows.
+В учебных примерах поиск имитируется. Чтобы и в работе отключить Google и перевод, отметь **Работать без Google** при первом запуске.
 
-**Как вернуть «Ножницы»** · В «Пуске» открой **Настройки ScreenPick** и нажми **Выйти из ScreenPick**. Чтобы сохранить выбор после перезагрузки, отключи автозапуск в **Интерфейс → Запуск**. Штатные «Ножницы» остаются на компьютере.
+<details>
+<summary>Обновление, системные ссылки и возврат к «Ножницам»</summary>
 
-Windows 10 (1809+) или 11 x64 · .NET Framework 4.8 · русский интерфейс · WebView2 Runtime для Google. У сборки нет цифровой подписи, Windows может показать предупреждение. [Суммы SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/SHA256SUMS.txt).
+Перед обновлением заверши запись и сохрани правки. В меню «Пуск» открой **Настройки ScreenPick → Выйти из ScreenPick**. Затем запусти новый установщик.
+
+Для запросов на снимок из других приложений после установки открой **Настройки ScreenPick → Клавиши → Выбрать в Windows** и укажи ScreenPick для `MS-SCREENCLIP`. Для работы горячих клавиш этот шаг можно пропустить.
+
+Чтобы вернуть «Ножницы», отключи их сочетания в ScreenPick. Если менял обработчик `MS-SCREENCLIP`, верни «Ножницы» в параметрах Windows перед удалением.
+
+</details>
+
+Windows 10 (1809+) или 11 x64 · .NET Framework 4.8 · русский интерфейс. Для Google нужен WebView2, для записи MP4 без звука — [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). Сборка без цифровой подписи. Windows может показать предупреждение. [SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/SHA256SUMS.txt)
 
 [Руководство](GUIDE.ru.md) · [Сборка](docs/BUILD.md) · [План](PLAN.md) · [Ошибки](https://github.com/Akulaepta13/CircleSnip-Windows/issues) · [MIT](LICENSE) · [Бренд](BRAND.md)

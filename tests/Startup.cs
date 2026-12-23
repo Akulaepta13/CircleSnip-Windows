@@ -29,6 +29,8 @@ partial class SnipTiming:Form {
     static double Now {get{return Stopwatch.GetTimestamp()*1000.0/Stopwatch.Frequency;}}
     static string dir=AppDomain.CurrentDomain.BaseDirectory,label,file,mode;
     static StreamWriter log;
+    static bool MeasureHandoff {get{return mode=="visual" || mode=="handoff";}}
+    static int gaps,rounds=3;
     volatile bool stop;
     IntPtr window;
     static void Log(string msg){lock(log){log.WriteLine(msg);log.Flush();}}
@@ -46,7 +48,7 @@ partial class SnipTiming:Form {
     }
     static void Footprint(){
         long priv=0,ws=0;int n=0;
-        foreach(var p in Process.GetProcessesByName("ScreenPick"))using(p){
+        foreach(var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(file)))using(p){
             if(!p.MainModule.FileName.Equals(file,StringComparison.OrdinalIgnoreCase))continue;
             priv+=p.PrivateMemorySize64;ws+=p.WorkingSet64;n++;
         }
@@ -108,12 +110,13 @@ partial class SnipTiming:Form {
             var reader=Graphics.FromImage(stripe);
             var marker=reader.GetHdc();
             double cover=0,dim=0,ui=0,fg=0,bar=0,edge=0,down=0,feedback=0;
+            bool gap=false;
             try{
                 while(Now-begin<2000 && !stop){
                     double dt=Now-begin;
                     var at=WindowFromPoint(new Point(960,540));
                     if(cover==0 && at!=window && (at==Overlay("ScreenPick · Кадр") || at==Overlay()))cover=dt;
-                    if(cover>0 && (dim==0 || mode=="visual" && dt<920 || !fast && mode!="base" && (bar==0 || edge==0))){
+                    if(cover>0 && (dim==0 || MeasureHandoff && dt<1100 || !fast && mode!="base" && (bar==0 || edge==0))){
                         Check(BitBlt(marker,0,0,32,1008,dc,960,69,0xcc0020),"signal probe");
                         int center=GetPixel(marker,0,471);
                         int upper=GetPixel(marker,30,0);
@@ -122,8 +125,12 @@ partial class SnipTiming:Form {
                         if(dim==0 && Math.Abs((center&255)-184)<=5 && Math.Abs(((center>>8)&255)-47)<=5)dim=tick;
                         if(bar==0 && (upper&255)<130 && ((upper>>16)&255)>24)bar=tick;
                         if(edge==0 && ((lower>>8)&255)>65)edge=tick;
-                        if(mode=="visual" && bar>0 && (upper&255)>=150)Log("bar lost "+tick.ToString("F1")+" "+upper.ToString("X"));
-                        if(mode=="visual" && dim>0 && Math.Abs((center&255)-184)>8)Log("flash "+tick.ToString("F1")+" "+center.ToString("X"));
+                        if(MeasureHandoff && bar>0 && (upper&255)>=150)Log("bar lost "+tick.ToString("F1")+" "+upper.ToString("X"));
+                        if(MeasureHandoff && dim>0 && Math.Abs((center&255)-184)>8){
+                            if(!gap){gap=true;++gaps;}
+                            Log("flash "+tick.ToString("F1")+" "+center.ToString("X")+" top="+
+                                (at==window?"fixture":at==Overlay()?"WPF":at==Overlay("ScreenPick · Кадр")?"cover":"other"));
+                        }
                     }
                     if(fast && dim>0 && down==0){
                         Check(at==Overlay("ScreenPick · Кадр") || at==Overlay(),"missing capture");
@@ -139,11 +146,12 @@ partial class SnipTiming:Form {
                         if(ui==0)ui=dt;
                     }
                     if(fast && down>0 && (kind=="quick"?dt>down+75:ui>0 && dt>ui+150))break;
-                    if(!fast && ui>0 && dim>0 && dt>ui+150 && (mode!="visual" || dt>920) && (mode=="base" || bar>0 && edge>0 || dt>ui+510))break;
+                    if(!fast && ui>0 && dim>0 && dt>ui+150 && (!MeasureHandoff || dt>1100) && (mode=="base" || bar>0 && edge>0 || dt>ui+510))break;
                     await Task.Delay(2);
                 }
             }finally{reader.ReleaseHdc(marker);reader.Dispose();ReleaseDC(IntPtr.Zero,dc);}
             Log(string.Format("{0},{1:F2},surface {2:F1},dim {3:F1},window {4:F1},focus {5:F1},bar {6:F1},edge {7:F1}",kind,begin-origin,cover,dim,ui,fg,bar,edge));
+            if(mode=="handoff")Check(cover>0 && dim>0 && bar>0 && edge>0 && ui>0,"Missing measurement");
             if(fast){
                 mouse_event(4,0,0,0,IntPtr.Zero);mouse=false;
                 Key(16,true);
@@ -183,6 +191,7 @@ partial class SnipTiming:Form {
             if(GetForegroundWindow()==h || GetForegroundWindow()==window)Escape();
             await Task.Delay(510);
             Log("escape "+(Overlay()==IntPtr.Zero));
+            if(mode=="handoff")return;
             if(Overlay()!=IntPtr.Zero){
                 Cursor.Position=new Point(730,320);
                 if(WindowFromPoint(Cursor.Position)==h){
@@ -205,11 +214,26 @@ partial class SnipTiming:Form {
                 for(int i=0;i<workers;i++)new Thread(Simulate){IsBackground=true}.Start(i);
             }
             await Task.Delay(700);await FocusScene();
-            if(mode!="existing"){
+            if(mode!="existing" && mode!="handoff"){
                 Check(Process.GetProcessesByName("ScreenPick").Length==0,"another instance running");
                 Process.Start(new ProcessStartInfo(file,"--tray "+mode){UseShellExecute=false});
             }
             await Task.Delay(1750);Footprint();
+            if(mode=="handoff"){
+                for(int i=0;i<rounds;i++){
+                    if(i>0){
+                        for(int n=0;n<50 && Process.GetProcessesByName(Path.GetFileNameWithoutExtension(file)).Length>1;n++)await Task.Delay(220);
+                        await Task.Delay(330);
+                        Footprint();
+                    }
+                    Check(Process.GetProcessesByName(Path.GetFileNameWithoutExtension(file)).Length==1,"UI has not unloaded");
+                    await Trial("cold");
+                    Check(Overlay()==IntPtr.Zero,"Escape did not dismiss overlay");
+                }
+                Log("# handoff trials "+rounds+", flashes "+gaps);
+                Check(gaps==0,"visible flash during handoff");
+                return;
+            }
             if(mode=="trace"){
                 await Trial("cold");
                 for(int i=0;i<4;i++)await Trial("hot");
@@ -246,7 +270,8 @@ partial class SnipTiming:Form {
         }
     }
     [STAThread] static void Main(string[] args){
-        if(args.Length!=4)return;
+        if(args.Length!=4 && args.Length!=5)return;
+        if(args.Length==5)rounds=Math.Min(30,Math.Max(1,int.Parse(args[4])));
         CultureInfo.DefaultThreadCurrentCulture=CultureInfo.InvariantCulture;
         label=args[0];file=Path.GetFullPath(args[1]);mode=args[2];
         SetProcessDpiAwarenessContext(new IntPtr(-4));

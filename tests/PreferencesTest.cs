@@ -70,8 +70,8 @@ sealed partial class Motion {
         await Task.Delay(230);
     }
     async Task CheckShortcut(Window view,StackPanel rows){
-        var assign=Descendants<Button>(rows).First();
-        var remove=Descendants<Button>(rows).Skip(1).First();
+        var assign=Descendants<Button>(rows).Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Назначить сочетание для снимка");
+        var remove=Descendants<Button>(rows).Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Удалить сочетание для снимка");
         Action start=()=>{
             assign.Focus();assign.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             RequirePref(keys.Assigning!=null,"listening for a shortcut");
@@ -108,7 +108,46 @@ sealed partial class Motion {
         keys=null;
     }
 
+    void CheckGuide(){
+        Func<string,string> clip=uri=>DefaultCapture.ActionFor(new[]{"--screenclip",uri});
+        RequirePref(clip("ms-screenclip:")=="capture" && clip("ms-screenclip:?clippingMode=Rectangle")=="capture","Windows clip");
+        RequirePref(clip("MS-SCREENCLIP://capture/Image?user-agent=test")=="capture" &&
+            clip("ms-screenclip://capture/video?rectangle")=="video","interactive image and video");
+        RequirePref(clip("ms-screenclip://discover")==null && clip("file:///capture/image")==null &&
+            DefaultCapture.ActionFor(new[]{"--screenclip","ms-screenclip:","--install"})==null,"reject other actions");
+        Exception failed=null;
+        host.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle,(Action)delegate{
+            var window=Application.Current.Windows.Cast<Window>().Single(w=>w.FindName("lessons")!=null);
+            try{
+                var list=(ListBox)window.FindName("lessons");
+                var titles=new HashSet<string>();
+                var button=(Button)window.FindName("start");
+                RequirePref(list.Items.Count==7 && list.SelectedIndex==0,"lesson count");
+                RequirePref(button.IsVisible && button.Content.ToString()=="Использовать ScreenPick по умолчанию","one-click setup");
+                for(int i=0;i<7;i++){
+                    list.SelectedIndex=i;
+                    RequirePref(!list.IsKeyboardFocusWithin || ((ListBoxItem)list.SelectedItem).IsKeyboardFocused,"lesson focus");
+                    ((Button)window.FindName("replay")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    titles.Add(((TextBlock)window.FindName("heading")).Text);
+                    RequirePref(!string.IsNullOrWhiteSpace(((TextBlock)window.FindName("gesture")).Text),"missing gesture");
+                    RequirePref(((ScaleTransform)window.FindName("progress")).ScaleX==1,"reduced motion should end on the result");
+                    RequirePref(((TextBlock)window.FindName("instruction")).Text.Length>20,"lesson instructions");
+                }
+                RequirePref(titles.Count==7 && boot==null && !host.IsVisible,"local lessons");
+                ((CheckBox)window.FindName("offline")).IsChecked=true;
+                ((Button)window.FindName("trial")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }catch(Exception ex){failed=ex;window.Close();}
+        });
+        snipKeys=false;
+        bool accepted=Guide(null);
+        if(failed!=null)throw failed;
+        RequirePref(accepted && !snipKeys && offline,"independent first run choices");
+    }
+
     internal async Task CheckPreferences(){
+        animate.IsChecked=false;
+        CheckGuide();
+        offline=false;
         RequirePref(intensity==1.15 && Path.GetFileName(settingsFile)=="prefs-settings.ini","default brightness and isolated settings");
         File.WriteAllLines(settingsFile,new[]{"light=115","localApp=Sample","warm=0","key=Ctrl+Alt+S","delay=300","lang=ru","anim=1","color=1","snip=1","clip=0"});
         desktop=true;intensity=.35;LoadSettings();

@@ -18,8 +18,8 @@ Install FFmpeg with libx264 separately using `winget install Gyan.FFmpeg` or pla
 Compile [installer.iss](../installer.iss) with Inno Setup 6.7.3 after building the app. The [release workflow](../.github/workflows/release.yml) verifies the compiler package, builds Setup, tests per-user installation and removal, creates a ZIP and checks the published assets.
 
 - `.\build.ps1 -Test` runs component checks. Use an interactive Windows account with FFmpeg and Russian and English OCR installed.
-- `.\build.ps1 -Lab` builds integration programs. `out\FirstRun.exe` uses isolated settings and activation events. Choose trial mode in tests. `out\PreferencesTest.exe` exercises preferences. Other lab programs can move the pointer, change the clipboard, capture the display or contact Google. Use a dedicated test session.
-- `.\tests\SetupTest.ps1` temporarily installs the build in a unique directory under out, verifies files and Start shortcuts, then runs the uninstaller. Use an account without ScreenPick installed.
+- `.\build.ps1 -Lab` builds integration programs. `out\FirstRun.exe` uses isolated settings and activation events. Leave login startup unchecked. `out\PreferencesTest.exe` exercises preferences. Other lab programs can move the pointer, change the clipboard, capture the display or contact Google. Use a dedicated test session.
+- `.\tests\SetupTest.ps1` temporarily installs the build in a unique directory under out, verifies files, protocol registration and Start shortcuts, then runs the uninstaller. Use an account without ScreenPick installed.
 - See the [Russian guide](../GUIDE.ru.md) for additional checks and [Alpha 7 results](ALPHA7.md) for historical timings.
 
 ## Privacy

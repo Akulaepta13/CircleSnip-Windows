@@ -1,7 +1,7 @@
-name: Release Krusofiya ScreenPick 1.0
+name: Release Krusofiya ScreenPick 1.0.1
 on:
   push:
-    tags: ['v1.0.0']
+    tags: ['v1.0.1']
 
 permissions:
   contents: read
@@ -27,8 +27,8 @@ jobs:
           if ($LASTEXITCODE) { throw "Setup compilation failed" }
           .\tests\SetupTest.ps1
           New-Item -ItemType Directory -Path dist | Out-Null
-          Compress-Archive -Path bin\* -DestinationPath 'dist\Krusofiya-ScreenPick-1.0.0-x64-Portable.zip'
-          Copy-Item out\Krusofiya-ScreenPick-1.0.0-x64-Setup.exe,docs\RELEASE.md -Destination dist
+          Compress-Archive -Path bin\* -DestinationPath 'dist\Krusofiya-ScreenPick-1.0.1-x64-Portable.zip'
+          Copy-Item out\Krusofiya-ScreenPick-1.0.1-x64-Setup.exe,docs\RELEASE.md,docs\media\ScreenPick.mp4 -Destination dist
       - uses: actions/upload-artifact@v4
         with:
           name: portable
@@ -46,18 +46,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: portable
-      - name: Check archive and publish 1.0
+      - name: Check archive and publish 1.0.1
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          zip="Krusofiya-ScreenPick-1.0.0-x64-Portable.zip"
-          setup="Krusofiya-ScreenPick-1.0.0-x64-Setup.exe"
+          zip="Krusofiya-ScreenPick-1.0.1-x64-Portable.zip"
+          setup="Krusofiya-ScreenPick-1.0.1-x64-Setup.exe"
           unzip -t "$zip"
-          sha256sum "$zip" "$setup" > SHA256SUMS.txt
+          sha256sum "$zip" "$setup" ScreenPick.mp4 > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" "$zip" "$setup" SHA256SUMS.txt \
-            --verify-tag --latest --title "Krusofiya ScreenPick 1.0" --notes-file RELEASE.md
+          gh release create "$GITHUB_REF_NAME" "$zip" "$setup" ScreenPick.mp4 SHA256SUMS.txt \
+            --verify-tag --latest --title "Krusofiya ScreenPick 1.0.1" --notes-file RELEASE.md
           gh release view "$GITHUB_REF_NAME" --json url,isPrerelease,assets
           mkdir check
           gh release download "$GITHUB_REF_NAME" --dir check

@@ -1,25 +1,65 @@
-# Krusofiya ScreenPick
+# ScreenPick in motion · ScreenPick в действии
 
-[Install / Установить](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.0/Krusofiya-ScreenPick-1.0.0-x64-Setup.exe) · [English](../README.md) · [Русский](../README.ru.md)
+[**Download all seven lessons · 1080p60 · 39 s · MP4**](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/ScreenPick.mp4)　·　[Install / Установить](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/Krusofiya-ScreenPick-1.0.1-x64-Setup.exe)　·　[English](../README.md)　·　[Русский](../README.ru.md)
 
-## Select text / Выделить текст
+[![ScreenPick · Win + Shift + S](media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.1/ScreenPick.mp4)
 
-Right-drag from a word to copy, translate or search.
+These animations use the first-run lessons. You can practice on the photo without capturing your desktop, changing your clipboard or sending anything to Google. Search results and translations are examples.
 
-Начни правой кнопкой со слова, чтобы скопировать, перевести или найти текст.
+В ролике показаны уроки из первого запуска. На фото можно тренироваться без захвата экрана, записи в буфер и отправки данных в Google. Выдача и перевод в уроках — примеры.
 
-![OCR](media/text.gif)
+### 01　Capture · Снимок
 
-## Google Lens
+**Win + Shift + S**　Drag over the peak. Click the thumbnail to edit.<br>
+Выдели вершину левой кнопкой мыши. Чтобы открыть редактор, нажми на миниатюру.
 
-Right-drag from the background. The selected image is sent to Google on release.
+![A crop moves into the screenshot thumbnail](media/capture.webp)
 
-Выдели предмет правой кнопкой от фона. Как только отпустишь кнопку, фрагмент уйдёт в Google.
+### 02　Edit · Редактор
 
-![Google Lens](media/lens.gif)
+**Shift + left drag**　Draw an arrow, then paint over the caption with the blur brush.<br>
+Зажми **Shift** и выдели область левой кнопкой. Добавь стрелку и проведи кистью размытия по надписи.
 
-[Full demo · 21 s · MP4 / Полная запись](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v0.1.0-alpha.7/CircleSnip.mp4)
+![An arrow and a freehand blur stroke](media/edit.webp)
 
-The overlay and live results were recorded with scripted gestures on an illustrated scene in Alpha 7 under the original name CircleSnip. In 1.0 you can try the gestures offline in the first-run window.
+### 03　Copy text · Копирование текста
 
-Панель и настоящую выдачу Google записали с автоматизированными жестами на тестовой сцене в седьмой альфе под прежним именем CircleSnip. В 1.0 можно потренироваться без сети в окне первого запуска.
+**Win + Shift + T**　Select text, or start a right drag on a word in the capture overlay.<br>
+Проведи по тексту или начни выделение правой кнопкой со слова на обычной панели.
+
+![Right-drag to select Northern lights and copy it](media/copy.webp)
+
+### 04　Google Lens · Поиск по фото
+
+**Right drag**　Start outside the text. In the app, releasing the button sends the crop to Google.<br>
+Начни правой кнопкой на фоне. В рабочем режиме при отпускании кнопки выделение уйдёт в Google.
+
+![Lens practice with a sample result](media/lens.webp)
+
+### 05　Web search · Поиск в Google
+
+**Enter**　Type on the capture toolbar, then press Enter to send the query. Esc returns to the overlay.<br>
+Начни печатать на панели, нажми Enter для отправки запроса. Esc вернёт к выделению.
+
+![Typing a query and opening a sample result](media/search.webp)
+
+### 06　Translate · Перевод экрана
+
+**Перевести экран**　In the app, Google receives recognized text. The translation appears over the original.<br>
+Нажми кнопку перевода. В рабочем режиме Google получит распознанный текст, а перевод появится поверх оригинала.
+
+![Northern lights becomes Северное сияние](media/translate.webp)
+
+### 07　Record · Запись видео
+
+**Win + Shift + R**　Select a region. After the countdown, press the red square to finish the silent MP4. ScreenPick needs FFmpeg for recording.<br>
+Выдели область. Запись начнётся после отсчёта. Нажми красный квадрат, чтобы сохранить MP4 без звука. Без [FFmpeg](../GUIDE.ru.md#как-записать-сам-screenpick) сочетание остаётся у Windows.
+
+![Region selection, countdown, recording and save](media/record.webp)
+
+---
+
+[**Live Google results · Запись с настоящей выдачей Google · 21 s**](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v0.1.0-alpha.7/CircleSnip.mp4)
+
+This earlier recording shows scripted gestures with live Google results in CircleSnip, the former name of ScreenPick.<br>
+Архивная запись седьмой альфы под прежним именем CircleSnip. Жесты воспроизводит тест, результаты возвращает Google.

@@ -46,6 +46,7 @@ sealed partial class Motion {
         internal Immediate(string[] settings){
             PreparePanel(settings);
             CreateHandle(new Forms.CreateParams{Caption="ScreenPick · Кадр",Style=unchecked((int)0x80000000),ExStyle=0x80,Width=2,Height=2});
+            DisableWindowTransition(Handle);
 #if WARM_TEST
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"--no-prime")>=0)return;
 #endif

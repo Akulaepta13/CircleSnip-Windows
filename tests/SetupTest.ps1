@@ -1,9 +1,16 @@
-﻿param([string]$Installer = 'out\Krusofiya-ScreenPick-1.0.0-x64-Setup.exe')
+﻿param([string]$Installer = 'out\Krusofiya-ScreenPick-1.0.1-x64-Setup.exe')
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $target = Join-Path "$PWD\out" ('install-' + [guid]::NewGuid().ToString('N'))
 $reg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Krusofiya.ScreenPick_is1'
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$prog = 'HKCU:\Software\Classes\Krusofiya.ScreenPick.Clip'
+$caps = 'Software\Krusofiya\ScreenPick\Capabilities'
+$registered = 'HKCU:\Software\RegisteredApplications'
+function Get-CaptureEntry {
+    (Get-ItemProperty -Path $registered -Name 'Krusofiya ScreenPick' -ErrorAction SilentlyContinue).'Krusofiya ScreenPick'
+}
+if ((Get-CaptureEntry) -or (Test-Path $prog) -or (Test-Path "HKCU:\$caps")) { throw 'Existing ScreenPick protocol registration' }
 $menu = [Environment]::GetFolderPath('Programs')
 $links = @('Krusofiya ScreenPick.lnk','ScreenPick Settings.lnk','Настройки ScreenPick.lnk')
 if ((Test-Path $reg) -or (Get-Process -Name ScreenPick -ErrorAction SilentlyContinue)) { throw 'Use a test account without an existing ScreenPick installation.' }
@@ -32,7 +39,10 @@ try {
     foreach ($name in 'ScreenPick.exe','WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.Wpf.dll','zxing.dll','LICENSE','LICENSE.txt','NOTICE.txt','BRAND.md','ZXing-LICENSE.txt') {
         if ((Get-FileHash "$target\$name").Hash -ne (Get-FileHash "bin\$name").Hash) { throw "Changed file: $name" }
     }
-    if ((Get-Item "$target\ScreenPick.exe").VersionInfo.FileVersion -ne '1.0.0.0') { throw 'Version mismatch' }
+    if ((Get-Item "$target\ScreenPick.exe").VersionInfo.FileVersion -ne '1.0.1.0') { throw 'Version mismatch' }
+    if ((Get-CaptureEntry) -ne $caps -or (Get-Item "HKCU:\$caps\URLAssociations").GetValue('ms-screenclip') -ne 'Krusofiya.ScreenPick.Clip') { throw 'Missing capture registration' }
+    if ((Get-Item "$prog\shell\open\command").GetValue('') -ne ('"' + $target + '\ScreenPick.exe" --screenclip "%1"')) { throw 'Unexpected capture command' }
+    if ((Get-Item $prog).GetValueNames() -notcontains 'URL Protocol') { throw 'Missing protocol marker' }
     Write-Output 'PASS per-user install, entry, shortcuts, version, binaries and notices'
 } finally {
     if (Test-Path -LiteralPath "$target\unins000.exe") {
@@ -43,5 +53,6 @@ if ((Test-Path $reg) -or (Test-Path "$target\ScreenPick.exe")) { throw 'Uninstal
 foreach ($item in $links) {
     if (Test-Path -LiteralPath (Join-Path $menu $item)) { throw "Shortcut not removed: $item" }
 }
+if ((Get-CaptureEntry) -or (Test-Path $prog) -or (Test-Path "HKCU:\$caps")) { throw 'Capture registration not removed' }
 if ($before -ne (@(Get-StartupEntries) -join '|')) { throw 'Startup entry changed' }
 Write-Output 'PASS uninstall and startup preservation'

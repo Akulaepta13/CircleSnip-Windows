@@ -261,14 +261,19 @@ sealed partial class Motion {
             return false;
         }
     }
-    void StartupOption(Panel rows){
-        bool active=false,accessible=true;
+    static bool CurrentStartup(out bool accessible){
+        bool active=false;accessible=true;
         try{
             using(var run=Registry.CurrentUser.OpenSubKey(runPath))
                 active=run!=null && String.Equals(run.GetValue("ScreenPick") as string,runCommand,StringComparison.OrdinalIgnoreCase);
         }catch(UnauthorizedAccessException){accessible=false;}
         catch(System.Security.SecurityException){accessible=false;}
         catch(System.IO.IOException){accessible=false;}
+        return active;
+    }
+    void StartupOption(Panel rows){
+        bool accessible;
+        bool active=CurrentStartup(out accessible);
         CheckBox box=null;
         box=Switch(rows,"Запускать при входе в Windows",active,b=>{
             if(SetStartup(preferences,b))active=b;else box.IsChecked=active;
@@ -287,6 +292,13 @@ sealed partial class Motion {
         return chord;
     }
     void KeyboardOptions(Panel rows){
+        if(DefaultCapture.Installed()){
+            var choice=new Button{HorizontalAlignment=HorizontalAlignment.Left,FontWeight=FontWeights.SemiBold};
+            var hint=Detail("");
+            DefaultCapture.Bind(preferences,choice,hint);
+            Row(Group(rows,"Приложение для снимков"),new StackPanel{
+                Margin=new Thickness(5,12,5,12),Children={choice,hint}});
+        }
         var custom=Group(rows,"Ваше сочетание");
         var entry=new Button{MinWidth=124};
         AutomationProperties.SetName(entry,"Назначить сочетание для снимка");
@@ -351,7 +363,7 @@ sealed partial class Motion {
         var video=Chord("Win","Shift","R");
         var state=Detail("");
         state.Margin=new Thickness(5,0,5,9);
-        var enabled=Switch(system,"Открывать ScreenPick вместо «Ножниц»",snipKeys,b=>{
+        var enabled=Switch(system,"Использовать клавиши «Ножниц»",snipKeys,b=>{
             if(b && Hotkeys.IsSnipping(shortcut)){
                 state.Text="Сначала уберите совпадающее сочетание выше.";return;
             }

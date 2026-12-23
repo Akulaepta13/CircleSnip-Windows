@@ -1,5 +1,13 @@
 # Krusofiya ScreenPick · Roadmap / План
 
+## 1.0.1
+
+- [x] Redesigned light and dark lessons, progress and keyboard replay / Обновлённые светлая и тёмная темы обучения, индикатор прогресса и повтор с клавиатуры
+- [x] Animated walkthroughs in both READMEs and a separate 1080p60 video / Анимации в обоих README и отдельное видео 1080p60
+- [x] Seven animated lessons with replay and offline practice / Семь уроков с анимациями, повтором и локальной тренировкой
+- [x] One-click shortcuts and startup, optional Windows association / Клавиши и автозапуск одной кнопкой. Отдельное системное назначение MS-SCREENCLIP через параметры Windows
+- [x] Keep the first frame through window activation / Сохранение первого кадра до отрисовки активного окна
+
 ## 1.0
 
 - [x] Krusofiya ScreenPick with continued access to the CircleSnip profile / Новое имя и совместимость с профилем CircleSnip
@@ -25,7 +33,7 @@ These are open test cases. The Direct3D load tests used a synthetic scene on one
 
 Тесты Direct3D проводились на синтетической сцене с одним монитором. Следующие сценарии пока остаются открытыми.
 
-- [ ] Check occasional flash during handoff from the first frame to WPF / Проверить редкую вспышку при передаче первого кадра в WPF. В пяти запусках `Startup.exe` с параметрами `visual idle` 23.12.2026 контрольные пиксели менялись после появления панели в одном холодном запуске. В остальных четырёх и пяти повторных вызовах вспышка не обнаружена.
+- [ ] Confirm on more hardware / Повторить проверку первого кадра на других ПК. 23.12.2026 на одном экране 1920×1080, 125% контрольные пиксели показали вспышку при первой попытке до отключения системного перехода окна. После изменения в пяти холодных вызовах без нагрузки и одном с Direct3D вспышек не обнаружено. Нагрузочная серия прервана при 87 °C. Проверка через `Startup.exe <label> <path-to-exe> handoff idle 5` в интерактивном сеансе с запущенной утилитой.
 - [ ] Moving the panel between physical displays with different DPI / Перенос панели между мониторами с разным масштабом
 - [ ] HDR, multiple screens and clear errors on unavailable capture / HDR, несколько экранов и сообщение при недоступном захвате
 - [ ] Clipboard history in a fresh profile / Поведение Win+V в чистом профиле

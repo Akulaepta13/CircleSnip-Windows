@@ -1,19 +1,19 @@
 ﻿[Setup]
 AppId=Krusofiya.ScreenPick
 AppName=Krusofiya ScreenPick
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=Krusofiya
 AppPublisherURL=https://github.com/Akulaepta13/CircleSnip-Windows
 AppSupportURL=https://github.com/Akulaepta13/CircleSnip-Windows/issues
 AppUpdatesURL=https://github.com/Akulaepta13/CircleSnip-Windows/releases
 AppMutex=Local\Krusofiya.ScreenPick.Running
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 DefaultDirName={localappdata}\Programs\Krusofiya\ScreenPick
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 MinVersion=10.0.17763
 OutputDir=out
-OutputBaseFilename=Krusofiya-ScreenPick-1.0.0-x64-Setup
+OutputBaseFilename=Krusofiya-ScreenPick-1.0.1-x64-Setup
 SetupIconFile=src\Dove.ico
 UninstallDisplayIcon={app}\ScreenPick.exe
 WizardStyle=modern
@@ -25,6 +25,7 @@ DisableFinishedPage=yes
 ShowLanguageDialog=no
 CloseApplications=no
 RestartApplications=no
+ChangesAssociations=yes
 Compression=lzma2/max
 SolidCompression=yes
 
@@ -37,10 +38,12 @@ ru.SetupAppRunningError=ScreenPick работает. Откройте «Наст
 en.SetupAppRunningError=ScreenPick is running. Open ScreenPick Settings in Start, finish any recording or edit and choose Exit (Выйти из ScreenPick). Then press OK.
 ru.UninstallAppRunningError=В меню «Пуск» откройте «Настройки ScreenPick», завершите запись или редактирование и нажмите «Выйти из ScreenPick». Затем продолжите удаление.
 en.UninstallAppRunningError=Open ScreenPick Settings in Start, finish any recording or edit and choose Exit (Выйти из ScreenPick) before uninstalling.
-ru.ReadyLabel1=Установка для текущего пользователя. После запуска можно выбрать сочетания «Ножниц» и автозапуск. Системные «Ножницы» останутся в Windows.
-en.ReadyLabel1=Install for your account. Choose shortcuts and startup in the app. Windows Snipping Tool will remain installed. The app interface is in Russian.
+ru.ReadyLabel1=Установка для текущего пользователя. После запуска можно выбрать ScreenPick по умолчанию и настроить клавиши. Системные «Ножницы» останутся в Windows.
+en.ReadyLabel1=Install for your account. Choose your default capture app and shortcuts after setup. Windows Snipping Tool will remain installed. The app interface is in Russian.
 
 [CustomMessages]
+ru.ClipDescription=Снимки экрана, выделение текста и запись видео
+en.ClipDescription=Screen capture, text selection and screen recording
 ru.Preferences=Настройки ScreenPick
 en.Preferences=ScreenPick Settings
 
@@ -61,6 +64,17 @@ Source: "bin\PLAN.md"; DestDir: "{app}"
 Source: "bin\docs\*.md"; DestDir: "{app}\docs"
 Source: "bin\docs\benchmark.csv"; DestDir: "{app}\docs"
 Source: "bin\docs\ZXing-LICENSE.txt"; DestDir: "{app}\docs"
+
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\Krusofiya.ScreenPick.Clip"; ValueType: string; ValueData: "Krusofiya ScreenPick"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Krusofiya.ScreenPick.Clip"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\Krusofiya.ScreenPick.Clip\DefaultIcon"; ValueType: string; ValueData: """{app}\ScreenPick.exe"",0"
+Root: HKCU; Subkey: "Software\Classes\Krusofiya.ScreenPick.Clip\shell\open\command"; ValueType: string; ValueData: """{app}\ScreenPick.exe"" --screenclip ""%1"""
+Root: HKCU; Subkey: "Software\Krusofiya\ScreenPick\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Krusofiya ScreenPick"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Krusofiya\ScreenPick\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "{cm:ClipDescription}"
+Root: HKCU; Subkey: "Software\Krusofiya\ScreenPick\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: """{app}\ScreenPick.exe"",0"
+Root: HKCU; Subkey: "Software\Krusofiya\ScreenPick\Capabilities\URLAssociations"; ValueType: string; ValueName: "ms-screenclip"; ValueData: "Krusofiya.ScreenPick.Clip"
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Krusofiya ScreenPick"; ValueData: "Software\Krusofiya\ScreenPick\Capabilities"; Flags: uninsdeletevalue
 
 [Icons]
 Name: "{userprograms}\Krusofiya ScreenPick"; Filename: "{app}\ScreenPick.exe"

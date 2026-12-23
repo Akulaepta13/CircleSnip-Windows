@@ -29,6 +29,12 @@ sealed partial class Motion {
     bool searchLeft;
     double intensity=1.15;
     string theme="system",activationKey;
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window,int attribute,ref int value,int size);
+    static void DisableWindowTransition(IntPtr window){
+        const int transitionsForcedDisabled=3;
+        int on=1;
+        DwmSetWindowAttribute(window,transitionsForcedDisabled,ref on,sizeof(int));
+    }
     bool snipKeys=true,offline;
     readonly Windows.UI.ViewManagement.UISettings systemColors=new Windows.UI.ViewManagement.UISettings();
     bool lightTheme,contrastTheme;
@@ -68,6 +74,7 @@ sealed partial class Motion {
         host.ShowInTaskbar=false;host.Topmost=true;
         keys=new Hotkeys(host,delegate{ActivateKey(keys.Active);});
         var handle=new WindowInteropHelper(host).Handle;
+        DisableWindowTransition(handle);
         keys.Cancel=delegate{
             if(!host.IsVisible || PrefsOpen || showing || pending || frozen==null)return false;
             var active=GetForegroundWindow();
