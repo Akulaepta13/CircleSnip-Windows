@@ -123,17 +123,21 @@ internal sealed class Hotkeys : Forms.NativeWindow, IDisposable {
     IntPtr hook;
     Action<string> snip;
     internal Func<bool> Cancel {get;set;}
+    internal bool VideoKey {get;set;}
     int held;
     const int Shot=0x53,Video=0x52,Text=0x54,Print=0x2c;
     static bool Down(int vk){return GetAsyncKeyState(vk)<0;}
     static string SnipName(int vk){
         return vk==Print?"PrintScreen":vk==Video?"Win+Shift+R":vk==Text?"Win+Shift+T":"Win+Shift+S";
     }
+    internal static int ShortcutFlag(int vk,bool video){
+        return vk==Shot?1:vk==Video && video?2:vk==Print?4:vk==Text?8:vk==27?16:0;
+    }
     // Only match unmodified PrintScreen and the three Snipping Tool chords.
     IntPtr MatchShortcut(int code,IntPtr message,IntPtr data){
         if(code==0 && snip!=null && !disposed){
             int vk=Marshal.ReadInt32(data);
-            int flag=vk==Shot?1:vk==Video?2:vk==Print?4:vk==Text?8:vk==27?16:0;
+            int flag=ShortcutFlag(vk,VideoKey);
             bool up=message==(IntPtr)0x101 || message==(IntPtr)0x105;
             if((held&flag)!=0){
                 if(up)held&=~flag;

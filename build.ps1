@@ -23,11 +23,12 @@ function Restore-PackageFile($name,$version,$hash,$entries){
 Restore-PackageFile microsoft.web.webview2 1.0.4402.50 CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B @('lib/net462/Microsoft.Web.WebView2.Core.dll','lib/net462/Microsoft.Web.WebView2.Wpf.dll','runtimes/win-x64/native/WebView2Loader.dll','LICENSE.txt','NOTICE.txt')
 Restore-PackageFile zxing.net 0.16.11 7D39234D668E558B3D374D18116ED57021D7C0DF482801F1E1DB4F1DB9314EC3 @('lib/net48/zxing.dll')
 Copy-Item docs\ZXing-LICENSE.txt,GUIDE.ru.md,PLAN.md,BRAND.md,LICENSE -Destination $bin -Force
+New-Item -ItemType Directory -Path $bin\docs\media -Force | Out-Null
+Copy-Item docs\media\cover.jpg -Destination $bin\docs\media -Force
 foreach($page in 'README.md','README.ru.md'){
-    $html=[IO.File]::ReadAllText("$PSScriptRoot\$page").Replace('src="docs/media/', 'src="https://raw.githubusercontent.com/Akulaepta13/CircleSnip-Windows/v0.1.0-alpha.7/docs/media/')
-    [IO.File]::WriteAllText("$PSScriptRoot\$bin\$page",$html)
+    $content=[IO.File]::ReadAllText("$PSScriptRoot\$page").Replace('(docs/DEMO.md)', '(https://github.com/Akulaepta13/CircleSnip-Windows/blob/v1.0.0/docs/DEMO.md)').Replace('(docs/BUILD.md', '(https://github.com/Akulaepta13/CircleSnip-Windows/blob/v1.0.0/docs/BUILD.md')
+    [IO.File]::WriteAllText("$PSScriptRoot\$bin\$page",$content)
 }
-New-Item -ItemType Directory -Path $bin\docs -Force | Out-Null
 Copy-Item docs\ZXing-LICENSE.txt,docs\MEASUREMENTS.md,docs\ALPHA4.md,docs\ALPHA5.md,docs\ALPHA6.md,docs\ALPHA7.md,docs\benchmark.csv -Destination $bin\docs -Force
 $fx="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $refs=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/r:System.dll','/r:System.Core.dll','/r:System.Xaml.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$bin\Microsoft.Web.WebView2.Core.dll","/r:$bin\Microsoft.Web.WebView2.Wpf.dll","/r:$bin\zxing.dll")
@@ -37,14 +38,14 @@ function Build-Target($name,$sources,$options) {
     & "$fx\csc.exe" @refs @options "/out:$name.exe" @sources
     if($LASTEXITCODE){throw "Compile failed $name"}
 }
-$app=@('/target:winexe','/win32icon:src\Dove.ico','/resource:src\Dove.png,Dove.png','/resource:src\Motion.xaml,Motion.xaml','/resource:src\Preferences.xaml,Preferences.xaml')
+$app=@('/target:winexe','/win32icon:src\Dove.ico','/resource:src\Dove.png,Dove.png','/resource:src\Motion.xaml,Motion.xaml','/resource:src\Preferences.xaml,Preferences.xaml','/resource:src\Guide.xaml,Guide.xaml','/resource:docs\media\practice.jpg,Practice.jpg')
 New-Item -ItemType Directory -Path out -Force | Out-Null
 Build-Target out\EntranceArt @('src\Palette.cs','tests\EntranceArt.cs') @('/target:exe')
 & .\out\EntranceArt.exe out
 if($LASTEXITCODE){throw 'Toolbar render failed'}
 $app+=@('/resource:out\Dark.bin,Dark.bin','/resource:out\Light.bin,Light.bin')
 $src=@(Get-ChildItem src\*.cs | ForEach-Object FullName)
-if(!$PartsOnly){Build-Target $bin\CircleSnip $src $app}
+if(!$PartsOnly){Build-Target $bin\ScreenPick $src $app}
 if($Test -or $Lab){
     New-Item -Path out -ItemType Directory -Force | Out-Null
     Copy-Item $bin\*.dll -Destination out -Force
@@ -65,13 +66,14 @@ if($Lab){
     Copy-Item tests\drive.hlsl out
     New-Item -ItemType Directory -Path out\warm5 -Force | Out-Null
     Copy-Item $bin\*.dll -Destination out\warm5 -Force
-    Build-Target out\warm5\CircleSnip $src ($app+'/define:WARM_TEST')
+    Build-Target out\warm5\ScreenPick $src ($app+'/define:WARM_TEST')
     Build-Target out\Startup @('tests\Startup.cs','tests\FixtureFocus.cs','tests\Game.cs','tests\Telemetry.cs') @('/target:winexe')
     Build-Target out\PackageTest @('tests\PackageTest.cs','tests\FixtureFocus.cs') @('/target:winexe','/r:System.Management.dll')
     foreach($name in 'QuickDrag','VideoTest','ScrollTest','GoogleTiming'){
         Build-Target "out\$name" ($src+"tests\$name.cs"+'tests\FixtureFocus.cs') ($app+'/define:PREVIEW')
     }
-    Build-Target out\PreferencesTest ($src+'tests\PreferencesTest.cs'+'tests\FixtureFocus.cs') @('/main:PreferencesTest','/resource:src\Dove.png,Dove.png','/define:PREFERENCES_TEST','/resource:src\Motion.xaml,Motion.xaml','/resource:src\Preferences.xaml,Preferences.xaml')
+    Build-Target out\FirstRun $src ($app+'/define:PREFERENCES_TEST')
+    Build-Target out\PreferencesTest ($src+'tests\PreferencesTest.cs'+'tests\FixtureFocus.cs') @('/main:PreferencesTest','/resource:src\Dove.png,Dove.png','/define:PREFERENCES_TEST','/resource:src\Motion.xaml,Motion.xaml','/resource:src\Preferences.xaml,Preferences.xaml','/resource:src\Guide.xaml,Guide.xaml','/resource:docs\media\practice.jpg,Practice.jpg')
     Build-Target out\PointerTest ($src+'tests\PointerTest.cs') ($app+'/define:PREVIEW')
     Build-Target out\NativeTest ($src+'tests\NativeTest.cs'+'tests\FixtureFocus.cs') ($app+'/define:PREVIEW')
     Build-Target out\Integrated ($src+'tests\Integrated.cs') ($app+'/define:PREVIEW')

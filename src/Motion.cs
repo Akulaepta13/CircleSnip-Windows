@@ -39,7 +39,8 @@ sealed partial class Motion {
     [STAThread] static void Main(string[] args) {
         SetProcessDpiAwarenessContext(new IntPtr(-4));
 #if !PREVIEW && !LOAD
-        RunDesktop(args);
+        using(var running=new System.Threading.Mutex(false,@"Local\Krusofiya.ScreenPick.Running"))
+            RunDesktop(args);
         return;
 #else
         var app=new Application();

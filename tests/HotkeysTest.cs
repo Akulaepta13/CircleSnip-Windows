@@ -18,6 +18,8 @@ internal static class HotkeysTest {
         int events=0;
         Action activate=delegate { events++; };
         var watch=Stopwatch.StartNew();
+        Check(Hotkeys.ShortcutFlag(0x52,false)==0 && Hotkeys.ShortcutFlag(0x52,true)!=0,"Pass recording to Windows without FFmpeg");
+        foreach(int vk in new[]{0x53,0x54,0x2c})Check(Hotkeys.ShortcutFlag(vk,false)!=0,"Keep screenshot shortcuts");
         using(var a=new Hotkeys(w1,activate))
         using(var b=new Hotkeys(w2,activate)) {
             foreach(string s in new[]{"S","Shift+S","Ctrl+","Ctrl+A+B","Ctrl+Ctrl+S",

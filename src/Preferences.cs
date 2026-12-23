@@ -45,9 +45,10 @@ sealed partial class Motion {
                 view.Icon=logo;
                 ((Image)view.FindName("brand")).Source=logo;
             }
+        ((Button)view.FindName("guide")).Click+=delegate{Guide(view);};
         ((Button)view.FindName("quit")).Click+=delegate{
             if(Recording || Shots.Busy || Application.Current.Windows.Cast<Window>().Any(w=>w.IsVisible && w.FindName("stage")!=null)){
-                MessageBox.Show(view,"Завершите запись, сохранение снимка или редактирование.","CircleSnip");
+                MessageBox.Show(view,"Завершите запись, сохранение снимка или редактирование.","ScreenPick");
                 return;
             }
             ClosePrefs();Quit();
@@ -236,34 +237,41 @@ sealed partial class Motion {
         refresh();
         StartupOption(Group(sections,"Запуск"));
     }
+    const string runPath=@"Software\Microsoft\Windows\CurrentVersion\Run";
+    static readonly string runCommand="\""+Assembly.GetExecutingAssembly().Location+"\" --background";
+    static bool SetStartup(Window owner,bool enabled){
+        try{
+            using(var run=Registry.CurrentUser.CreateSubKey(runPath)){
+                var entry=run.GetValue("ScreenPick");
+                if(entry!=null && !String.Equals(entry as string,runCommand,StringComparison.OrdinalIgnoreCase)){
+                    if(!enabled || MessageBox.Show(owner,"Заменить другую версию ScreenPick в автозагрузке?",
+                        "ScreenPick",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return false;
+                }
+                var old=run.GetValue("CircleSnip") as string;
+                bool migrate=enabled && old!=null && old.EndsWith("\\CircleSnip.exe\" --background",StringComparison.OrdinalIgnoreCase);
+                if(migrate && MessageBox.Show(owner,"Заменить CircleSnip на ScreenPick при входе в Windows? Старая копия останется на диске.",
+                    "ScreenPick",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return false;
+                if(enabled)run.SetValue("ScreenPick",runCommand,RegistryValueKind.String);
+                else run.DeleteValue("ScreenPick",false);
+                if(migrate)run.DeleteValue("CircleSnip",false);
+                return true;
+            }
+        }catch(Exception ex){
+            MessageBox.Show(owner,"Не удалось изменить автозагрузку.\n"+ex.Message,"ScreenPick");
+            return false;
+        }
+    }
     void StartupOption(Panel rows){
-        const string path=@"Software\Microsoft\Windows\CurrentVersion\Run",name="CircleSnip";
-        string command="\""+Assembly.GetExecutingAssembly().Location+"\" --background";
         bool active=false,accessible=true;
         try{
-            using(var run=Registry.CurrentUser.OpenSubKey(path))
-                active=run!=null && String.Equals(run.GetValue(name) as string,command,StringComparison.OrdinalIgnoreCase);
+            using(var run=Registry.CurrentUser.OpenSubKey(runPath))
+                active=run!=null && String.Equals(run.GetValue("ScreenPick") as string,runCommand,StringComparison.OrdinalIgnoreCase);
         }catch(UnauthorizedAccessException){accessible=false;}
         catch(System.Security.SecurityException){accessible=false;}
         catch(System.IO.IOException){accessible=false;}
         CheckBox box=null;
         box=Switch(rows,"Запускать при входе в Windows",active,b=>{
-            try{
-                using(var run=Registry.CurrentUser.CreateSubKey(path)){
-                    var entry=run.GetValue(name);
-                    if(entry!=null && !String.Equals(entry as string,command,StringComparison.OrdinalIgnoreCase)){
-                        var answer=MessageBox.Show(preferences,"В автозагрузке уже есть другая версия CircleSnip. Заменить её этой версией?",
-                            "CircleSnip",MessageBoxButton.YesNo,MessageBoxImage.Question);
-                        if(!b || answer!=MessageBoxResult.Yes){box.IsChecked=active;return;}
-                    }
-                    if(b)run.SetValue(name,command,RegistryValueKind.String);
-                    else run.DeleteValue(name,false);
-                    active=b;
-                }
-            }catch(Exception ex){
-                box.IsChecked=active;
-                MessageBox.Show(preferences,"Не удалось изменить автозагрузку.\n"+ex.Message,"CircleSnip");
-            }
+            if(SetStartup(preferences,b))active=b;else box.IsChecked=active;
         },accessible?"В фоне, без окна и значка в трее.":"Нет доступа к автозагрузке Windows.");
         box.IsEnabled=accessible;
     }
@@ -343,13 +351,13 @@ sealed partial class Motion {
         var video=Chord("Win","Shift","R");
         var state=Detail("");
         state.Margin=new Thickness(5,0,5,9);
-        var enabled=Switch(system,"Открывать CircleSnip вместо «Ножниц»",snipKeys,b=>{
+        var enabled=Switch(system,"Открывать ScreenPick вместо «Ножниц»",snipKeys,b=>{
             if(b && Hotkeys.IsSnipping(shortcut)){
                 state.Text="Сначала уберите совпадающее сочетание выше.";return;
             }
             SetSnipKeys(b);
             state.Text=b!=snipKeys?"Не удалось подключить клавиши. Попробуйте ещё раз.":"";
-        },"Действует, пока запущен CircleSnip.");
+        },"Действует, пока запущен ScreenPick.");
         if(SnipStatus=="Не удалось включить")state.Text="Клавиши «Ножниц» недоступны.";
         Action sync=delegate{
             enabled.IsChecked=snipKeys;
@@ -360,7 +368,7 @@ sealed partial class Motion {
         system.Children.Add(state);
         Pair(system,"Снимок экрана",shot);
         Pair(system,"Выделение текста",text);
-        Pair(system,"Начало и остановка записи",video);
+        Pair(system,RegionVideo.Available()?"Начало и остановка записи":"Запись в Windows до установки FFmpeg",video);
     }
     void FolderOption(Panel rows,string name,string current,Action<string> set){
         var path=Detail(current);
@@ -410,6 +418,14 @@ sealed partial class Motion {
         update();
     }
     void VideoOptions(Panel rows){
+        if(!RegionVideo.Available()){
+            var copy=new Button{Content="Копировать команду"};
+            copy.Click+=delegate{
+                try{Clipboard.SetText("winget install Gyan.FFmpeg");copy.Content="Скопировано";}
+                catch(System.Runtime.InteropServices.COMException){copy.Content="Повторить";}
+            };
+            Pair(Group(rows,"Для записи нужен FFmpeg"),"winget install Gyan.FFmpeg",copy,"Выполните в терминале и перезапустите ScreenPick. Пока Win+Shift+R остаётся у Windows.");
+        }
         var recording=Group(rows,"Новые записи");
         Choice(recording,"Частота кадров",new[]{"30 FPS","60 FPS"},videoFps==30?0:1,i=>videoFps=i==0?30:60);
         Switch(recording,"Показывать курсор в видео",recordCursor,b=>recordCursor=b);
@@ -417,7 +433,7 @@ sealed partial class Motion {
         var how=Group(rows,"Запись интерфейса");
         var full=new Button{Content="Записать весь экран",IsEnabled=!Recording,VerticalAlignment=VerticalAlignment.Center};
         full.Click+=delegate{if(!Recording){ClosePrefs();RecordScreen();}};
-        Pair(how,"Весь экран с CircleSnip",full,"Через 3 секунды начнётся запись монитора под курсором. Панель, поиск и редактор попадут в видео.");
+        Pair(how,"Весь экран с ScreenPick",full,"Через 3 секунды начнётся запись монитора под курсором. Панель, поиск и редактор попадут в видео.");
     }
     void SearchOptions(Panel rows){
         var search=Group(rows,"Google");
@@ -430,8 +446,10 @@ sealed partial class Motion {
         Choice(language,"Переводить на",new[]{"Русский","Английский"},lang=="ru"?0:1,i=>lang=i==0?"ru":"en");
     }
     void PrivacyOptions(Panel rows){
-        var session=Group(rows,"Временное ограничение");
-        Switch(session,"Отключить Google до выхода из CircleSnip",localSession,b=>{localSession=b;ApplyPrivacy();},
+        var session=Group(rows,"Доступ к Google");
+        Switch(session,"Всегда работать без Google",offline,b=>{offline=b;ApplyPrivacy();},
+            "Поиск и перевод отключены, обычный снимок по-прежнему копируется. Выбор сохранится после перезапуска.");
+        Switch(session,"Отключить Google до выхода из ScreenPick",localSession,b=>{localSession=b;ApplyPrivacy();},
             "Поиск и перевод станут недоступны. Снимки откроются в редакторе до копирования и сохранения. Видео по-прежнему сохраняется на диск.");
         var apps=Group(rows,"Постоянные ограничения");
         var add=new Button{Content="Выбрать .exe"};

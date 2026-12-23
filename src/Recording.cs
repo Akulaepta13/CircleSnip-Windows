@@ -17,6 +17,11 @@ internal sealed class RegionVideo {
     internal readonly Task<string> Finished;
     internal volatile bool Stopping;
 
+    internal static bool Available(){
+        try{return Encoder()!=null;}
+        catch(IOException){return false;}
+        catch(UnauthorizedAccessException){return false;}
+    }
     internal static string Encoder(){
         foreach(var home in new[]{Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"AppData","Local")}){
@@ -135,7 +140,7 @@ sealed partial class Motion {
     string videoFolder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"rec3");
 #else
     string videoFolder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos,
-        Environment.SpecialFolderOption.DoNotVerify),"CircleSnip");
+        Environment.SpecialFolderOption.DoNotVerify),"ScreenPick");
 #endif
     [DllImport("user32.dll")]
     static extern bool SetWindowDisplayAffinity(IntPtr window,uint affinity);
@@ -155,6 +160,7 @@ sealed partial class Motion {
             if(whole==null && (screen.Width!=frozen.PixelWidth || screen.Height!=frozen.PixelHeight))throw new IOException("Размер экрана изменился. Выдели область ещё раз.");
             var area=whole==null?RegionVideo.Area(screen,region):screen;
             var exe=RegionVideo.Encoder();
+            if(keys!=null)keys.VideoKey=true;
             string directory=videoFolder;
             int fps=videoFps;
             bool cursor=recordCursor;
@@ -170,7 +176,7 @@ sealed partial class Motion {
             DockPanel.SetDock(action,Dock.Right);
             size.TextAlignment=TextAlignment.Center;
             var row=new DockPanel{Children={dot,time,action,size}};
-            bar=new Window{Title="CircleSnip · Запись экрана",WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
+            bar=new Window{Title="ScreenPick · Запись экрана",WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
                 AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,ShowActivated=false,Topmost=true,
                 Left=host.Left,Top=host.Top,Width=234,Height=48,FontFamily=host.FontFamily,Foreground=host.Foreground,
                 Content=new Border{CornerRadius=new CornerRadius(24),BorderThickness=new Thickness(1),
@@ -199,7 +205,7 @@ sealed partial class Motion {
                 if(bar!=recordingBar)return;
             }
             if(Forms.Screen.FromRectangle(area).Bounds!=screen)throw new IOException("Размер экрана изменился. Выдели область ещё раз.");
-            var name="CircleSnip "+DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss.fff")+".mp4";
+            var name="ScreenPick "+DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss.fff")+".mp4";
             // Only a single display at the desktop origin maps unambiguously to DXGI output 0.
             bool direct=Forms.Screen.AllScreens.Length==1 && screen.X==0 && screen.Y==0 &&
                 (area.Width%2==0 && area.Height%2==0);

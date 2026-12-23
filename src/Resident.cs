@@ -8,7 +8,13 @@ using System.Windows.Threading;
 using Forms=System.Windows.Forms;
 
 sealed partial class Motion {
+#if PREFERENCES_TEST
+    const string Wake=@"Local\Krusofiya.ScreenPick.Test.Activate";
+    const string SettingsSignal=@"Local\Krusofiya.ScreenPick.Test.Settings";
+#else
     const string Wake=@"Local\Krusofiya.CircleSnip.Activate";
+    const string SettingsSignal=@"Local\Krusofiya.ScreenPick.Settings";
+#endif
     const int SleepNormal=41,SleepLocal=42;
 
     static void ReadShortcuts(string[] lines,out string key,out bool enabled){
@@ -23,8 +29,11 @@ sealed partial class Motion {
         return ThreadPool.RegisterWaitForSingleObject(wake,delegate{dispatcher.BeginInvoke(action);},null,Timeout.Infinite,false);
     }
 
-    // Only one process owns the shortcuts at a time. The session releases its graphics
-    // resources by exiting, after all visible windows and pending writes have finished.
+    static bool NeedsGuide(){
+        try{return !File.Exists(settingsFile) || Array.IndexOf(File.ReadAllLines(settingsFile),"guide=1")<0;}
+        catch(IOException){return true;}catch(UnauthorizedAccessException){return true;}
+    }
+    // One resident process owns the shortcuts, the UI exits after the last window and write.
     static void RunDesktop(string[] args){
         if(args.Length>=2 && args[0]=="--session"){
             EventWaitHandle existing;
@@ -33,18 +42,29 @@ sealed partial class Motion {
                 return;
             }
         }
-        bool owner;
-        using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,Wake,out owner)){
-            if(!owner){if(Array.IndexOf(args,"--background")<0 && Array.IndexOf(args,"--tray")<0)wake.Set();return;}
+        bool owner,newSettings;
+        bool prefs=Array.IndexOf(args,"--settings")>=0;
+        bool install=Array.IndexOf(args,"--install")>=0;
+        using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,Wake,out owner))
+        using(var settingsWake=new EventWaitHandle(false,EventResetMode.AutoReset,SettingsSignal,out newSettings)){
+            if(!owner){
+                if(install)Forms.MessageBox.Show("Выйдите из уже работающей копии через настройки, затем откройте ScreenPick в меню «Пуск».","Krusofiya ScreenPick");
+                else if(prefs){
+                    if(newSettings)Forms.MessageBox.Show("Сначала закройте CircleSnip через настройки.","Krusofiya ScreenPick");
+                    else settingsWake.Set();
+                }else if(Array.IndexOf(args,"--background")<0 && Array.IndexOf(args,"--tray")<0)wake.Set();
+                return;
+            }
 #if WARM_TEST
             if(Array.IndexOf(args,"--warm")>=0){RunSession(wake,args,"warm");return;}
 #endif
             bool background=Array.IndexOf(args,"--tray")>=0 || Array.IndexOf(args,"--background")>=0;
+            string initial=prefs?"settings":!background && NeedsGuide()?"welcome":"capture";
             bool local=false;
             string flags=(Array.IndexOf(args,"--enter")>=0?" --enter":"")+(Array.IndexOf(args,"--engine")>=0?" --engine":"");
             while(true){
                 string options=flags+(local?" --local":"");
-                using(var child=background?WaitForShortcut(wake,options):StartSession("capture",options,false)){
+                using(var child=background?WaitForShortcut(wake,settingsWake,options):StartSession(initial,options,false)){
                     if(child==null)return;
                     child.WaitForExit();
                     if(child.ExitCode!=SleepNormal && child.ExitCode!=SleepLocal){
@@ -63,7 +83,7 @@ sealed partial class Motion {
             "--session "+action+options+(immediate?" --frame":"")){UseShellExecute=false,
             RedirectStandardInput=immediate,RedirectStandardOutput=immediate,CreateNoWindow=true});
     }
-    static Process WaitForShortcut(EventWaitHandle wake,string options){
+    static Process WaitForShortcut(EventWaitHandle wake,EventWaitHandle settingsWake,string options){
         string[] settings=new string[0];
         string key="";bool enabled=true;
         try{if(File.Exists(settingsFile))settings=File.ReadAllLines(settingsFile);
@@ -78,18 +98,21 @@ sealed partial class Motion {
         using(var bindings=new Hotkeys(null,()=>next("extra")))
         {
             bindings.Bind(key);
+            bindings.VideoKey=RegionVideo.Available();
             if(enabled)bindings.Snipping(next);
             var registration=Listen(wake,capture);
+            var preferences=Listen(settingsWake,()=>next("settings"));
             try{Dispatcher.PushFrame(loop);}
-            finally{registration.Unregister(null);}
+            finally{registration.Unregister(null);preferences.Unregister(null);}
             if(request==null)return null;
             bindings.Bind("");
+            if(request=="settings")return StartSession(request,options,false);
             bindings.Cancel=first.Cancel;
             try{first.Open(request,invoked,key);}
             catch(InvalidOperationException){return StartSession(request,options,false);}
             var child=StartSession(request,options,true);
             try{first.Transfer(child);}
-            catch(IOException){if(!child.HasExited)Forms.MessageBox.Show("Не удалось открыть кадр","CircleSnip");}
+            catch(IOException){if(!child.HasExited)Forms.MessageBox.Show("Не удалось открыть кадр","ScreenPick");}
             return child;
         }
     }
@@ -121,7 +144,7 @@ sealed partial class Motion {
                 Environment.ExitCode=Array.IndexOf(args,"--local")>=0?SleepLocal:SleepNormal;return;
             }
         }
-        else if(request!="warm"){
+        else if(request!="warm" && request!="settings" && request!="welcome"){
             try{early=Grab(screen);}
             catch(InvalidOperationException){} // Retry once with the current monitor after initialization.
         }
@@ -132,11 +155,15 @@ sealed partial class Motion {
         ui.LoadSettings();
         if(Array.IndexOf(args,"--enter")>=0)ui.preload.IsChecked=false;
         ui.primeHome=Array.IndexOf(args,"--engine")<0;
+        if(request=="welcome" && !ui.Guide(null))return;
         ui.Setup();
+        if(request=="welcome")ui.Persist();
         if(early!=null && Forms.Screen.FromHandle(source).Bounds==screen){
             ui.earlyFrame=early;ui.earlyButtonFree=free;ui.previous=source;
         }
+        var settingsWake=new EventWaitHandle(false,EventResetMode.AutoReset,SettingsSignal);
         var registration=Listen(wake,ui.Capture);
+        var preferences=Listen(settingsWake,ui.OpenPrefs);
         var idle=new DispatcherTimer(DispatcherPriority.ApplicationIdle){Interval=TimeSpan.FromSeconds(1)};
         var sinceUse=Stopwatch.StartNew();
         ui.host.IsVisibleChanged+=delegate{sinceUse.Restart();};
@@ -165,6 +192,11 @@ sealed partial class Motion {
                     var pixels=System.Windows.Media.Imaging.BitmapSource.Create(2,2,96,96,System.Windows.Media.PixelFormats.Bgr32,null,new int[4],8);
                     pixels.Freeze();ui.StartFrame(pixels);ui.Dismiss(false);break;
 #endif
+                case "welcome":
+                    if(ui.snipKeys)Shots.Status("ScreenPick готов","Win + Shift + S   ·   Сделать снимок");
+                    else ui.OpenPrefs();
+                    break;
+                case "settings":ui.OpenPrefs();break;
                 case "capture":ui.Capture();break;
                 case "extra":ui.ActivateKey(ui.shortcut);break;
                 default:ui.ActivateKey(request);break;
@@ -187,7 +219,7 @@ sealed partial class Motion {
             Environment.ExitCode=ui.localSession?SleepLocal:SleepNormal;
         }finally{
             if(pipe!=null)pipe.Dispose();
-            idle.Stop();registration.Unregister(null);
+            idle.Stop();registration.Unregister(null);preferences.Unregister(null);settingsWake.Dispose();
             ui.CloseRecording();ui.keys.Dispose();
         }
     }

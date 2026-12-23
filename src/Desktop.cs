@@ -29,7 +29,7 @@ sealed partial class Motion {
     bool searchLeft;
     double intensity=1.15;
     string theme="system",activationKey;
-    bool snipKeys=true;
+    bool snipKeys=true,offline;
     readonly Windows.UI.ViewManagement.UISettings systemColors=new Windows.UI.ViewManagement.UISettings();
     bool lightTheme,contrastTheme;
     void ReadTheme(){
@@ -45,7 +45,7 @@ sealed partial class Motion {
     }
     readonly System.Collections.Generic.HashSet<string> localApps=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
     string sourceApp="";
-    bool privateMode {get{return localSession || localApps.Contains(sourceApp);}set{localSession=value;}}
+    bool privateMode {get{return offline || localSession || localApps.Contains(sourceApp);}set{localSession=value;}}
     void ApplyPrivacy(){
         if(privateMode){CancelTranslation();++serial;Reset();}
         preload.IsEnabled=!privateMode && boot==null;
@@ -97,6 +97,7 @@ sealed partial class Motion {
     }
     string SnipStatus {get;set;}
     void SetSnipKeys(bool enabled){
+        keys.VideoKey=Recording || RegionVideo.Available();
         snipKeys=enabled && keys.Snipping(ActivateKey);
         if(!enabled)keys.Snipping(null);
         SnipStatus=snipKeys?"Включены":enabled?"Не удалось включить":"Отключены";
@@ -122,6 +123,7 @@ sealed partial class Motion {
                     case "warm":preload.IsChecked=on;break;
                     case "color":color=on;break;
                     case "searchLeft":searchLeft=on;break;
+                    case "offline":offline=on;break;
                     case "quiet":quiet=on;break;
                     case "localApp":if(value.Length>0)localApps.Add(value);break;
                     case "light":int power;if(int.TryParse(value,out power))intensity=Math.Max(.15,Math.Min(1.15,power/100.0));break;
@@ -145,7 +147,7 @@ sealed partial class Motion {
         if(!desktop)return;
         try{
             Directory.CreateDirectory(Path.GetDirectoryName(settingsFile));
-            var lines=new System.Collections.Generic.List<string>{"key="+shortcut,"snip="+Flag(snipKeys),"theme="+theme,"corner="+Shots.Corner,"anim="+Flag(animate.IsChecked==true),
+            var lines=new System.Collections.Generic.List<string>{"guide=1","offline="+Flag(offline),"key="+shortcut,"snip="+Flag(snipKeys),"theme="+theme,"corner="+Shots.Corner,"anim="+Flag(animate.IsChecked==true),
                 "searchLeft="+Flag(searchLeft),"warm="+Flag(preload.IsChecked==true),"quiet="+Flag(quiet),"color="+Flag(color),"light="+(int)Math.Round(intensity*100),
                 "lang="+lang,"folder="+Shots.Folder,"copy="+Flag(Shots.SaveCopy),
                 "editorFirst="+Flag(editorFirst),"previewMs="+Shots.PreviewMs,

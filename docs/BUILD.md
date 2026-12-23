@@ -1,0 +1,27 @@
+# Building Krusofiya ScreenPick
+
+Use Windows PowerShell on Windows x64 with .NET Framework 4.8. Run from the repository root.
+
+```powershell
+.\build.ps1
+.\bin\ScreenPick.exe
+```
+
+The build uses the system C# compiler and Windows metadata. It verifies the SHA-256 of Microsoft.Web.WebView2 1.0.4402.50 and ZXing.Net 0.16.11. Their notices ship alongside the executable. See [MIT](../LICENSE) and [brand terms](../BRAND.md).
+
+## Recording
+
+Install FFmpeg with libx264 separately using `winget install Gyan.FFmpeg` or place it under `%ProgramFiles%\FFmpeg\bin`. Restart the app after installation. The default output is Videos → ScreenPick. Choose 30 or 60 fps. Actual frame rate varies with load.
+
+## Setup and verification
+
+Compile [installer.iss](../installer.iss) with Inno Setup 6.7.3 after building the app. The [release workflow](../.github/workflows/release.yml) verifies the compiler package, builds Setup, tests per-user installation and removal, creates a ZIP and checks the published assets.
+
+- `.\build.ps1 -Test` runs component checks. Use an interactive Windows account with FFmpeg and Russian and English OCR installed.
+- `.\build.ps1 -Lab` builds integration programs. `out\FirstRun.exe` uses isolated settings and activation events. Choose trial mode in tests. `out\PreferencesTest.exe` exercises preferences. Other lab programs can move the pointer, change the clipboard, capture the display or contact Google. Use a dedicated test session.
+- `.\tests\SetupTest.ps1` temporarily installs the build in a unique directory under out, verifies files and Start shortcuts, then runs the uninstaller. Use an account without ScreenPick installed.
+- See the [Russian guide](../GUIDE.ru.md) for additional checks and [Alpha 7 results](ALPHA7.md) for historical timings.
+
+## Privacy
+
+Windows OCR, QR and editing work locally. Search loads the Google homepage on the first typed character by default. The query is sent on submit. Translation sends recognized text. Lens sends a PNG. A missed word can trigger an image search. The monitor button sends the entire display. You can disable Google persistently or exclude individual applications. Settings and WebView2 data continue to use `%LOCALAPPDATA%\Krusofiya\CircleSnip` for compatibility. Uninstalling keeps this data, screenshots and videos.

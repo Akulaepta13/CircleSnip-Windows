@@ -1,7 +1,7 @@
-name: Release Alpha 7
+name: Release Krusofiya ScreenPick 1.0
 on:
   push:
-    tags: ['v0.1.0-alpha.7']
+    tags: ['v1.0.0']
 
 permissions:
   contents: read
@@ -14,14 +14,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build the portable app
+      - name: Build Windows x64 and test Setup
         shell: powershell
         run: |
-          .\build.ps1 -Alpha7
-          if (!(Test-Path bin-alpha7\CircleSnip.exe)) { throw "Missing executable" }
+          .\build.ps1
+          $setup = "$PWD\out\inno-6.7.3.exe"
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $setup
+          if ((Get-FileHash $setup).Hash -ne '9C73C3BAE7ED48D44112A0F48E66742C00090BDB5BEF71D9D3C056C66E97B732') { throw "Unexpected compiler hash" }
+          $process = Start-Process $setup -ArgumentList "/PORTABLE=1 /CURRENTUSER /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /DIR=`"$PWD\out\inno`"" -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode) { throw "Compiler extraction failed" }
+          & .\out\inno\ISCC.exe /Qp installer.iss
+          if ($LASTEXITCODE) { throw "Setup compilation failed" }
+          .\tests\SetupTest.ps1
           New-Item -ItemType Directory -Path dist | Out-Null
-          Compress-Archive -Path bin-alpha7\* -DestinationPath "dist\CircleSnip-$env:GITHUB_REF_NAME-win-x64.zip"
-          Copy-Item docs\media\CircleSnip.mp4,docs\RELEASE.md -Destination dist
+          Compress-Archive -Path bin\* -DestinationPath 'dist\Krusofiya-ScreenPick-1.0.0-x64-Portable.zip'
+          Copy-Item out\Krusofiya-ScreenPick-1.0.0-x64-Setup.exe,docs\RELEASE.md -Destination dist
       - uses: actions/upload-artifact@v4
         with:
           name: portable
@@ -39,17 +46,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: portable
-      - name: Check archive and publish prerelease
+      - name: Check archive and publish 1.0
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          zip="CircleSnip-$GITHUB_REF_NAME-win-x64.zip"
+          zip="Krusofiya-ScreenPick-1.0.0-x64-Portable.zip"
+          setup="Krusofiya-ScreenPick-1.0.0-x64-Setup.exe"
           unzip -t "$zip"
-          sha256sum "$zip" CircleSnip.mp4 > SHA256SUMS.txt
+          sha256sum "$zip" "$setup" > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" "$zip" CircleSnip.mp4 SHA256SUMS.txt \
-            --verify-tag --prerelease --title "CircleSnip · Alpha 7" --notes-file RELEASE.md
+          gh release create "$GITHUB_REF_NAME" "$zip" "$setup" SHA256SUMS.txt \
+            --verify-tag --latest --title "Krusofiya ScreenPick 1.0" --notes-file RELEASE.md
           gh release view "$GITHUB_REF_NAME" --json url,isPrerelease,assets
           mkdir check
           gh release download "$GITHUB_REF_NAME" --dir check

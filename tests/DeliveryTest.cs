@@ -79,7 +79,7 @@ internal static class DeliveryTest {
         return pixels[0]==181 && pixels[1]==90+index*9 && pixels[2]==30+index*12;
     }
     static Window Popup<T>() where T:FrameworkElement {
-        return Application.Current.Windows.Cast<Window>().FirstOrDefault(w=>w.Title=="CircleSnip" && w.IsVisible && w.Content is T);
+        return Application.Current.Windows.Cast<Window>().FirstOrDefault(w=>w.Title=="ScreenPick" && w.IsVisible && w.Content is T);
     }
     static Window EditorWindow(){
         return Application.Current.Windows.Cast<Window>().FirstOrDefault(w=>w.IsVisible && w.FindName("stage") is Canvas);
@@ -192,7 +192,7 @@ internal static class DeliveryTest {
     }
     static async Task Retry(){
         Shots.ClipboardOnly=false;
-        string name=@"Local\CircleSnip.Delivery."+Guid.NewGuid().ToString("N");
+        string name=@"Local\ScreenPick.Delivery."+Guid.NewGuid().ToString("N");
         uint seq=GetClipboardSequenceNumber();
         using(var ready=new EventWaitHandle(false,EventResetMode.ManualReset,name+".ready"))
         using(var stop=new EventWaitHandle(false,EventResetMode.ManualReset,name+".stop"))
@@ -235,7 +235,7 @@ internal static class DeliveryTest {
         }
     }
     static async Task ExplorerDrop(){
-        string name="CircleSnip Drop "+Guid.NewGuid().ToString("N");
+        string name="ScreenPick Drop "+Guid.NewGuid().ToString("N");
         string target=Directory.CreateDirectory(Path.Combine(Shots.Folder,name)).FullName;
         var existing=new HashSet<IntPtr>();
         EnumWindows((h,d)=>{existing.Add(h);return true;},IntPtr.Zero);
@@ -306,7 +306,7 @@ internal static class DeliveryTest {
             Shots.Folder=dir;
             fixture=new Window{Title="DeliveryTest",WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
                 WindowState=WindowState.Maximized,ShowInTaskbar=false,Background=Brushes.SteelBlue,
-                Content=new TextBlock{Text="CircleSnip   ·   Проверка миниатюр",FontSize=26,Foreground=Brushes.White,
+                Content=new TextBlock{Text="ScreenPick   ·   Проверка миниатюр",FontSize=26,Foreground=Brushes.White,
                     HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
             fixture.PreviewMouseLeftButtonDown+=delegate{clicks++;};
             fixture.Show();fixture.Activate();
@@ -329,7 +329,7 @@ internal static class DeliveryTest {
         } finally {
             Shots.Hide();
             Forms.Cursor.Position=start;
-            foreach(var file in Directory.GetFiles(dir,"CircleSnip *.png"))File.Delete(file);
+            foreach(var file in Directory.GetFiles(dir,"ScreenPick *.png"))File.Delete(file);
             Directory.Delete(dir);
         }
     }

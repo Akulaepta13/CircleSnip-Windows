@@ -168,11 +168,18 @@ sealed partial class Motion {
                 var cursor=Descendants<CheckBox>(rows).Single();cursor.IsChecked=false;cursor.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
                 RequirePref(videoFps==30 && !recordCursor,"video settings");
                 var accepting=AcceptFolder(new System.Windows.Interop.WindowInteropHelper(view).Handle,Shots.Folder);
-                Descendants<Button>(rows).First().RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Descendants<Button>(rows).First(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Папка для видео").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 RequirePref(await accepting && videoFolder==Shots.Folder,"video folder dialog");
             }
             if(i==4){
-                var local=Descendants<CheckBox>(rows).Single();
+                var options=Descendants<CheckBox>(rows).ToArray();
+                var forever=options[0];
+                forever.IsChecked=true;forever.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                RequirePref(privateMode && !localSession && File.ReadAllLines(settingsFile).Contains("offline=1"),"persistent offline");
+                offline=false;LoadSettings();
+                RequirePref(offline && !NeedsGuide(),"onboarding and offline persisted");
+                forever.IsChecked=false;forever.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                var local=options[1];
                 local.IsChecked=true;local.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
                 RequirePref(privateMode && localSession && boot==null,"local mode");
                 local.IsChecked=false;local.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));

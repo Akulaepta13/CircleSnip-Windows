@@ -18,5 +18,7 @@
 *.png
 !src/Dove.png
 *.jpg
+!docs/media/practice.jpg
+!docs/media/cover.jpg
 *.WebView2/
 .vs/

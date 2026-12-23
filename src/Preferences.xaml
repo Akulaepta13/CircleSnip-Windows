@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
- Title="Настройки CircleSnip" Width="936" Height="680" MinWidth="768" MinHeight="408"
+ Title="Настройки ScreenPick" Width="936" Height="680" MinWidth="768" MinHeight="408"
  WindowStyle="None" WindowStartupLocation="CenterScreen" Background="{DynamicResource Paper}"
  Foreground="{DynamicResource Ink}" FontSize="15" FontFamily="Segoe UI Variable Text, Segoe UI"
  UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" KeyboardNavigation.TabNavigation="Cycle">
@@ -125,9 +125,10 @@
    <DockPanel Background="{DynamicResource Side}">
     <StackPanel Orientation="Horizontal" Margin="24,24,0,26" DockPanel.Dock="Top">
      <Image Name="brand" Width="34" Height="34" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-     <TextBlock VerticalAlignment="Center" Text="CircleSnip" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" FontWeight="SemiBold"/>
+     <TextBlock VerticalAlignment="Center" Text="ScreenPick" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="21" FontWeight="SemiBold"/>
     </StackPanel>
-    <Button Name="quit" DockPanel.Dock="Bottom" Margin="16,0,16,16" Content="Выйти из CircleSnip"/>
+    <Button Name="quit" DockPanel.Dock="Bottom" Margin="16,0,16,16" Content="Выйти из ScreenPick"/>
+    <Button Name="guide" DockPanel.Dock="Bottom" Margin="16,0,16,8" Content="Попробовать жесты"/>
     <ListBox Name="sections" Background="Transparent" BorderThickness="0" Padding="0" Margin="12,0,12,18" AutomationProperties.Name="Разделы настроек"
         ScrollViewer.HorizontalScrollBarVisibility="Disabled" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained"/>
    </DockPanel>

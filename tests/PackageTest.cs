@@ -31,7 +31,7 @@ static class PackageTest {
     }
     static string file;
     static Process[] Instances(){
-        return Process.GetProcessesByName("CircleSnip").Where(p=>{
+        return Process.GetProcessesByName("ScreenPick").Where(p=>{
             try{return p.MainModule.FileName.Equals(file,StringComparison.OrdinalIgnoreCase);}
             catch(InvalidOperationException){return false;}
         }).ToArray();
@@ -44,7 +44,7 @@ static class PackageTest {
             if(!ids.Contains((int)pid) || !IsWindowVisible(h))return true;
             var title=new System.Text.StringBuilder(160);
             GetWindowText(h,title,160);
-            if(title.ToString()!="CircleSnip")return true;
+            if(title.ToString()!="ScreenPick")return true;
             found=h;return false;
         },IntPtr.Zero);
         return found;
@@ -57,12 +57,12 @@ static class PackageTest {
     }
     [STAThread] static void Main(string[] args){
         File.WriteAllText(log,"");
-        if(args.Length<1 || Process.GetProcessesByName("CircleSnip").Length!=0){
+        if(args.Length<1 || Process.GetProcessesByName("ScreenPick").Length!=0){
             File.WriteAllText(log,"Need app path and no existing instance");Environment.ExitCode=1;return;
         }
         file=Path.GetFullPath(args[0]);
         var neutral=new Form{TopMost=true,WindowState=FormWindowState.Maximized,FormBorderStyle=FormBorderStyle.None,
-            BackColor=Color.FromArgb(36,69,112),Text="CircleSnip • проверка пакета"};
+            BackColor=Color.FromArgb(36,69,112),Text="ScreenPick • проверка пакета"};
         neutral.Shown+=async delegate {
             Process first=null;IntPtr hwnd=IntPtr.Zero;
             try{

@@ -69,7 +69,7 @@ internal static class Shots {
         public Shot(BitmapSource image){ Image=image; }
     }
     internal static string Name(){
-        return "CircleSnip "+DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss.fff")+".png";
+        return "ScreenPick "+DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss.fff")+".png";
     }
     internal static bool Current(FileInfo saved){
         if(saved==null)return false;
@@ -418,7 +418,7 @@ internal static class Shots {
         var area=Forms.Screen.FromPoint(new System.Drawing.Point((int)origin.X,(int)origin.Y)).WorkingArea;
         double inset=Animate?17:0;
         body.Margin=new Thickness(inset);
-        var window=new Window {Title="CircleSnip",ShowActivated=false,ShowInTaskbar=false,Topmost=true,
+        var window=new Window {Title="ScreenPick",ShowActivated=false,ShowInTaskbar=false,Topmost=true,
             WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,
             Background=Brushes.Transparent,Content=body,Width=w+2*inset,Height=h+2*inset,Left=area.Left,Top=area.Top,
             IsHitTestVisible=!quiet,Focusable=false};

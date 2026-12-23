@@ -368,7 +368,7 @@ sealed partial class Motion {
     void FinishShot(bool edit,Point? release=null){
         if(mode=="video"){BeginRecording();return;}
         var picture=frozen;var box=region;
-        bool open=edit || privateMode || editorFirst;
+        bool open=edit || localSession || localApps.Contains(sourceApp) || editorFirst;
         Shots.Animate=animate.IsChecked==true;
         Shots.Origin=host.IsVisible?(Point?)host.PointToScreen(release??View(region.BottomRight)):null;
         Rect? start=host.IsVisible && Shots.Animate && !open

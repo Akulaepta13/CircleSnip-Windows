@@ -36,7 +36,7 @@ partial class SnipTiming:Form {
     static void Key(byte key,bool up=false){keybd_event(key,0,(uint)((key==91?1:0)+(up?2:0)),UIntPtr.Zero);}
     [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dst,int x,int y,int w,int h,IntPtr src,int sx,int sy,int op);
     static void Escape(){Key(27);Key(27,true);}
-    static IntPtr Overlay(string title="CircleSnip"){
+    static IntPtr Overlay(string title="ScreenPick"){
         var h=FindWindow(null,title);
         if(h==IntPtr.Zero || !IsWindowVisible(h))return IntPtr.Zero;
         int pid;GetWindowThreadProcessId(h,out pid);
@@ -46,7 +46,7 @@ partial class SnipTiming:Form {
     }
     static void Footprint(){
         long priv=0,ws=0;int n=0;
-        foreach(var p in Process.GetProcessesByName("CircleSnip"))using(p){
+        foreach(var p in Process.GetProcessesByName("ScreenPick"))using(p){
             if(!p.MainModule.FileName.Equals(file,StringComparison.OrdinalIgnoreCase))continue;
             priv+=p.PrivateMemorySize64;ws+=p.WorkingSet64;n++;
         }
@@ -77,9 +77,9 @@ partial class SnipTiming:Form {
             if(kind=="panel"){
                 // This probe uses the 1920x1080, 125% fixture, before WPF takes over.
                 var target=new Point(1248,77);
-                for(int n=0;n<35 && Overlay("CircleSnip · Кадр")==IntPtr.Zero;n++)await Task.Delay(4);
+                for(int n=0;n<35 && Overlay("ScreenPick · Кадр")==IntPtr.Zero;n++)await Task.Delay(4);
                 await Task.Delay(58);
-                var nativeBar=Overlay("CircleSnip · Кадр");
+                var nativeBar=Overlay("ScreenPick · Кадр");
                 Check(nativeBar!=IntPtr.Zero && WindowFromPoint(target)==nativeBar && (GetForegroundWindow()==nativeBar || GetForegroundWindow()==window),
                     "toolbar not active after "+(Now-begin)+" ms, native "+nativeBar+" hit "+WindowFromPoint(target)+" focus "+GetForegroundWindow()+" WPF "+Overlay()+" fixture "+window);
                 Cursor.Position=target;
@@ -87,8 +87,8 @@ partial class SnipTiming:Form {
                 await Task.Delay(27);
                 mouse_event(4,0,0,0,IntPtr.Zero);mouse=false;
                 Log("settings click "+(Now-begin).ToString("F1"));
-                for(int n=0;n<100 && Overlay("Настройки CircleSnip")==IntPtr.Zero;n++)await Task.Delay(22);
-                var prefs=Overlay("Настройки CircleSnip");
+                for(int n=0;n<100 && Overlay("Настройки ScreenPick")==IntPtr.Zero;n++)await Task.Delay(22);
+                var prefs=Overlay("Настройки ScreenPick");
                 Check(prefs!=IntPtr.Zero && Overlay()!=IntPtr.Zero,"settings did not open");
                 Log("settings active");
                 PostMessage(prefs,16,0,0);await Task.Delay(250);
@@ -99,9 +99,9 @@ partial class SnipTiming:Form {
             }
             if(kind=="early"){
                 await Task.Delay(75);
-                if(GetForegroundWindow()==window || GetForegroundWindow()==Overlay() || GetForegroundWindow()==Overlay("CircleSnip · Кадр"))Escape();
+                if(GetForegroundWindow()==window || GetForegroundWindow()==Overlay() || GetForegroundWindow()==Overlay("ScreenPick · Кадр"))Escape();
                 await Task.Delay(770);
-                bool closed=Overlay()==IntPtr.Zero && Overlay("CircleSnip · Кадр")==IntPtr.Zero;
+                bool closed=Overlay()==IntPtr.Zero && Overlay("ScreenPick · Кадр")==IntPtr.Zero;
                 Log("early escape "+closed);if(closed)return;
             }
             IntPtr dc=GetDC(IntPtr.Zero),h=IntPtr.Zero;
@@ -112,7 +112,7 @@ partial class SnipTiming:Form {
                 while(Now-begin<2000 && !stop){
                     double dt=Now-begin;
                     var at=WindowFromPoint(new Point(960,540));
-                    if(cover==0 && at!=window && (at==Overlay("CircleSnip · Кадр") || at==Overlay()))cover=dt;
+                    if(cover==0 && at!=window && (at==Overlay("ScreenPick · Кадр") || at==Overlay()))cover=dt;
                     if(cover>0 && (dim==0 || mode=="visual" && dt<920 || !fast && mode!="base" && (bar==0 || edge==0))){
                         Check(BitBlt(marker,0,0,32,1008,dc,960,69,0xcc0020),"signal probe");
                         int center=GetPixel(marker,0,471);
@@ -126,7 +126,7 @@ partial class SnipTiming:Form {
                         if(mode=="visual" && dim>0 && Math.Abs((center&255)-184)>8)Log("flash "+tick.ToString("F1")+" "+center.ToString("X"));
                     }
                     if(fast && dim>0 && down==0){
-                        Check(at==Overlay("CircleSnip · Кадр") || at==Overlay(),"missing capture");
+                        Check(at==Overlay("ScreenPick · Кадр") || at==Overlay(),"missing capture");
                         Cursor.Position=new Point(720,390);
                         Check(WindowFromPoint(Cursor.Position)==at,"unsafe drag");
                         down=Now-begin;mouse=true;mouse_event(2,0,0,0,IntPtr.Zero);
@@ -149,7 +149,7 @@ partial class SnipTiming:Form {
                 Key(16,true);
                 Log(string.Format("mouse down {0:F1}, feedback {1:F1}, release {2:F1}",down,feedback,Now-begin));
                 await Task.Delay(1200);
-                var editor=Overlay("Редактор CircleSnip");
+                var editor=Overlay("Редактор ScreenPick");
                 Log(kind+" editor "+(editor!=IntPtr.Zero));
                 if(editor!=IntPtr.Zero)PostMessage(editor,16,0,0);
                 await Task.Delay(230);
@@ -170,7 +170,7 @@ partial class SnipTiming:Form {
                 mouse_event(4,0,0,0,IntPtr.Zero);mouse=false;
                 Key(16,true);
                 await Task.Delay(640);
-                var editor=Overlay("Редактор CircleSnip");
+                var editor=Overlay("Редактор ScreenPick");
                 Log(kind+" editor "+(editor!=IntPtr.Zero));
                 if(editor!=IntPtr.Zero)PostMessage(editor,16,0,0);
                 await Task.Delay(220);
@@ -206,7 +206,7 @@ partial class SnipTiming:Form {
             }
             await Task.Delay(700);await FocusScene();
             if(mode!="existing"){
-                Check(Process.GetProcessesByName("CircleSnip").Length==0,"another instance running");
+                Check(Process.GetProcessesByName("ScreenPick").Length==0,"another instance running");
                 Process.Start(new ProcessStartInfo(file,"--tray "+mode){UseShellExecute=false});
             }
             await Task.Delay(1750);Footprint();
@@ -253,7 +253,7 @@ partial class SnipTiming:Form {
         Application.EnableVisualStyles();
         if(args[3]=="game"){samples=12;workers=5;}
         using(log=new StreamWriter(Path.Combine(dir,label+".csv"))){
-            var f=new SnipTiming{FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=Screen.PrimaryScreen.Bounds,ShowInTaskbar=false,BackColor=Color.FromArgb(223,53,129),Text="CircleSnip · запуск"};
+            var f=new SnipTiming{FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=Screen.PrimaryScreen.Bounds,ShowInTaskbar=false,BackColor=Color.FromArgb(223,53,129),Text="ScreenPick · запуск"};
             f.Shown+=delegate{f.Run();};Application.Run(f);
         }
     }

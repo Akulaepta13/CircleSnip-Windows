@@ -122,7 +122,7 @@ internal sealed class Editor {
     }
 
     const string Layout=@"<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
-        xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='Редактор CircleSnip' Background='#10141E'
+        xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Title='Редактор ScreenPick' Background='#10141E'
         WindowStyle='None' WindowStartupLocation='CenterScreen' Width='1060' Height='740' MinWidth='680' MinHeight='420'
         FontFamily='Segoe UI Variable Text, Segoe UI' FontSize='14' Foreground='#F4F6FC' TextOptions.TextFormattingMode='Display'>
       <Window.Resources>
@@ -148,7 +148,7 @@ internal sealed class Editor {
        <DockPanel Name='title' Background='#192233' LastChildFill='False'>
         <StackPanel Name='actions' Orientation='Horizontal' DockPanel.Dock='Right' Margin='0,0,10,0'/>
         <StackPanel Margin='22,0,16,0' VerticalAlignment='Center'>
-         <TextBlock Text='CircleSnip' FontWeight='SemiBold' FontSize='16'/>
+         <TextBlock Text='ScreenPick' FontWeight='SemiBold' FontSize='16'/>
          <TextBlock Name='size' FontSize='12' Foreground='#B6C6DF'/>
         </StackPanel>
         <StackPanel Name='gallery' Orientation='Horizontal' VerticalAlignment='Center'/>
@@ -299,7 +299,7 @@ internal sealed class Editor {
             CommitText();
             if(busy){e.Cancel=true;return;}
             if(docs.Any(d=>d.Saved!=d.Current) && MessageBox.Show(window,
-                "Изменения не сохранены. Закрыть редактор и потерять их?","CircleSnip",
+                "Изменения не сохранены. Закрыть редактор и потерять их?","ScreenPick",
                 MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)e.Cancel=true;
             if(!e.Cancel)closing=true;
         };

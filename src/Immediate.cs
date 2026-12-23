@@ -45,7 +45,7 @@ sealed partial class Motion {
         readonly StringBuilder query=new StringBuilder();
         internal Immediate(string[] settings){
             PreparePanel(settings);
-            CreateHandle(new Forms.CreateParams{Caption="CircleSnip · Кадр",Style=unchecked((int)0x80000000),ExStyle=0x80,Width=2,Height=2});
+            CreateHandle(new Forms.CreateParams{Caption="ScreenPick · Кадр",Style=unchecked((int)0x80000000),ExStyle=0x80,Width=2,Height=2});
 #if WARM_TEST
             if(Array.IndexOf(Environment.GetCommandLineArgs(),"--no-prime")>=0)return;
 #endif

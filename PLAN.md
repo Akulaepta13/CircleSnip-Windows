@@ -1,4 +1,13 @@
-# CircleSnip · Roadmap / План
+# Krusofiya ScreenPick · Roadmap / План
+
+## 1.0
+
+- [x] Krusofiya ScreenPick with continued access to the CircleSnip profile / Новое имя и совместимость с профилем CircleSnip
+- [x] Per-user installer, Start menu settings and removal / Установщик на текущего пользователя, настройки в «Пуске» и удаление
+- [x] Offline practice scene, trial and login startup / Учебный кадр без сети, пробный режим и автозапуск
+- [x] Persistent offline option and Windows recording fallback / Постоянный режим без Google и передача клавиши записи Windows без FFmpeg
+- [x] Smaller bilingual README and separate demos / Короткие README на двух языках, демо на отдельной странице
+- [ ] Trusted Windows code signing / Доверенная подпись Windows
 
 ## Alpha 7
 
@@ -16,6 +25,7 @@ These are open test cases. The Direct3D load tests used a synthetic scene on one
 
 Тесты Direct3D проводились на синтетической сцене с одним монитором. Следующие сценарии пока остаются открытыми.
 
+- [ ] Check occasional flash during handoff from the first frame to WPF / Проверить редкую вспышку при передаче первого кадра в WPF. В пяти запусках `Startup.exe` с параметрами `visual idle` 23.12.2026 контрольные пиксели менялись после появления панели в одном холодном запуске. В остальных четырёх и пяти повторных вызовах вспышка не обнаружена.
 - [ ] Moving the panel between physical displays with different DPI / Перенос панели между мониторами с разным масштабом
 - [ ] HDR, multiple screens and clear errors on unavailable capture / HDR, несколько экранов и сообщение при недоступном захвате
 - [ ] Clipboard history in a fresh profile / Поведение Win+V в чистом профиле
