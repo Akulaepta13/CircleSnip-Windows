@@ -117,7 +117,7 @@ sealed partial class Motion {
                 headline.Text="Скачиваем "+selected+"…";
                 detail.Text="Проверим размер файла, SHA-256 и версию.";
                 string dir=Path.Combine(Path.GetDirectoryName(settingsFile),"Updates");
-                var path=await Task.Run(()=>Updates.Download(file,dir));
+                var path=await Updates.DownloadAsync(file,dir);
                 if(!primary.IsVisible)return;
                 if(BusyForUpdate()){refresh();detail.Text=busy;return;}
                 if(!DefaultCapture.Installed())throw new InvalidOperationException();

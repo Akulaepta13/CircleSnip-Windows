@@ -2,11 +2,11 @@
 
 Сними момент из игры, скопируй субтитры или найди предмет из видео прямо поверх плеера.
 
-**[↓ Установить для Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/Krusofiya-ScreenPick-1.0.3-x64-Setup.exe)**　·　[Без установки · ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/Krusofiya-ScreenPick-1.0.3-x64-Portable.zip)　·　[Что нового в 1.0.3](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.3)　·　[English](README.md)
+**[↓ Установить для Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/Krusofiya-ScreenPick-1.0.4-x64-Setup.exe)**　·　[Без установки · ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/Krusofiya-ScreenPick-1.0.4-x64-Portable.zip)　·　[Что нового в 1.0.4](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.4)　·　[English](README.md)
 
-[![Win + Shift + S открывает панель ScreenPick. По краям экрана пробегают цветные волны](docs/media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/ScreenPick.mp4)
+[![Win + Shift + S открывает панель ScreenPick. По краям экрана пробегают цветные волны](docs/media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/ScreenPick.mp4)
 
-**[Смотреть все семь уроков · 1080p60 · 39 с](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/ScreenPick.mp4)**　·　[Поиск, перевод и запись видео](docs/DEMO.md)
+**[Смотреть все семь уроков · 1080p60 · 39 с](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/ScreenPick.mp4)**　·　[Поиск, перевод и запись видео](docs/DEMO.md)
 
 ## Первый снимок
 
@@ -27,9 +27,9 @@
 <details>
 <summary>Обновление, системные ссылки и возврат к «Ножницам»</summary>
 
-**В версиях до 1.0.2** заверши запись и сохрани правки, выбери **Пуск → Настройки ScreenPick → Выйти из ScreenPick**, затем запусти новый Setup.
+**В версиях до 1.0.4** заверши запись и сохрани правки, выбери **Пуск → Настройки ScreenPick → Выйти из ScreenPick**, затем запусти новый Setup.
 
-**Начиная с 1.0.2** установленная копия раз в сутки проверяет GitHub. Точка на значке настроек означает, что вышло обновление. Выбери **Обновить и перезапустить**, чтобы загрузить и установить его. Проверки можно отключить в разделе **Обновления**. Для переносной версии скачай новый ZIP.
+**Начиная с 1.0.4** установленная копия раз в сутки проверяет GitHub. Точка на значке настроек означает, что вышло обновление. Выбери **Обновить и перезапустить**, чтобы загрузить и установить его. Проверки можно отключить в разделе **Обновления**. Для переносной версии скачай новый ZIP.
 
 Для запросов на снимок из других приложений после установки открой **Настройки ScreenPick → Клавиши → Выбрать в Windows** и укажи ScreenPick для `MS-SCREENCLIP`. Для работы горячих клавиш этот шаг можно пропустить.
 
@@ -37,6 +37,6 @@
 
 </details>
 
-Windows 10 (1809+) или 11 x64 · .NET Framework 4.8 · русский интерфейс. Для Google нужен WebView2, для записи MP4 без звука — [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). Сборка без цифровой подписи. Windows может показать предупреждение. [SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/SHA256SUMS.txt)
+Windows 10 (1809+) или 11 x64 · .NET Framework 4.8 · русский интерфейс. Для Google нужен WebView2, для записи MP4 без звука — [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). Сборка без цифровой подписи. Windows может показать предупреждение. [SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/SHA256SUMS.txt)
 
 [Руководство](GUIDE.ru.md) · [Сборка](docs/BUILD.md) · [План](PLAN.md) · [Ошибки](https://github.com/Akulaepta13/CircleSnip-Windows/issues) · [MIT](LICENSE) · [Бренд](BRAND.md)

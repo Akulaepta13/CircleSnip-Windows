@@ -1,4 +1,4 @@
-﻿param([string]$Installer = 'out\Krusofiya-ScreenPick-1.0.3-x64-Setup.exe')
+﻿param([string]$Installer = 'out\Krusofiya-ScreenPick-1.0.4-x64-Setup.exe')
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $target = Join-Path "$PWD\out" ('install-' + [guid]::NewGuid().ToString('N'))
@@ -39,7 +39,7 @@ try {
     foreach ($name in 'ScreenPick.exe','WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.Wpf.dll','zxing.dll','LICENSE','LICENSE.txt','NOTICE.txt','BRAND.md','ZXing-LICENSE.txt') {
         if ((Get-FileHash "$target\$name").Hash -ne (Get-FileHash "bin\$name").Hash) { throw "Changed file: $name" }
     }
-    if ((Get-Item "$target\ScreenPick.exe").VersionInfo.FileVersion -ne '1.0.3.0') { throw 'Version mismatch' }
+    if ((Get-Item "$target\ScreenPick.exe").VersionInfo.FileVersion -ne '1.0.4.0') { throw 'Version mismatch' }
     if ((Get-CaptureEntry) -ne $caps -or (Get-Item "HKCU:\$caps\URLAssociations").GetValue('ms-screenclip') -ne 'Krusofiya.ScreenPick.Clip') { throw 'Missing capture registration' }
     if ((Get-Item "$prog\shell\open\command").GetValue('') -ne ('"' + $target + '\ScreenPick.exe" --screenclip "%1"')) { throw 'Unexpected capture command' }
     if ((Get-Item $prog).GetValueNames() -notcontains 'URL Protocol') { throw 'Missing protocol marker' }

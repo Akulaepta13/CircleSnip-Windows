@@ -29,7 +29,7 @@ Installed copies check the latest stable release of `Akulaepta13/CircleSnip-Wind
 
 Keep the assembly, Inno Setup and tag versions aligned. The installer must be named `Krusofiya-ScreenPick-X.Y.Z-x64-Setup.exe`. The client requires GitHub’s SHA-256 digest and file size and checks the executable’s numeric version. Both metadata and the download depend on trust in the GitHub repository. There is no independent publisher signature. Forks should change the repository, installer identity and Windows registration before enabling updates.
 
-Run `out\UpdatesTest.exe` after `.\build.ps1 -Test` for offline checks. Add `--download` to test a real stable package in a temporary folder without executing it. The release workflow tests the installer’s readiness signal and background restart in a disposable Windows account.
+Run `out\UpdatesTest.exe` after `.\build.ps1 -Test` for offline checks. Before tagging, run `out\UpdatesTest.exe --download` to test a real stable package in a temporary folder without executing it. The test calls the same download method as Settings from an MTA thread. Attachment Services must run in its own STA. The release workflow tests the installer’s readiness signal and background restart in a disposable Windows account.
 
 ## Privacy
 

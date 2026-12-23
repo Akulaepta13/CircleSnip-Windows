@@ -1,5 +1,10 @@
 # Krusofiya ScreenPick · Roadmap / План
 
+## 1.0.4
+
+- [x] Register the downloaded installer on an STA worker / Регистрация установщика в Windows в выделенном потоке STA
+- [x] Exercise the real download from an MTA caller / Проверка загрузки из фонового потока через `UpdatesTest --download`
+
 ## 1.0.3
 
 - [x] Focus search when opening from a text field / Фокус поиска при вызове Win+Shift+S из поля ввода

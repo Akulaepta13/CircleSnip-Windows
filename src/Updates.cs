@@ -8,6 +8,7 @@ using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 
 // Only a version number is cached. Installation always fetches fresh metadata from the fixed repository.
 internal static class Updates {
@@ -156,7 +157,18 @@ internal static class Updates {
             service.Save();
         }finally{Marshal.FinalReleaseComObject(service);}
     }
-    internal static string Download(Package file,string directory){
+    // IAttachmentExecute is a local COM interface. Keep it on an STA, off the UI thread.
+    internal static Task<string> DownloadAsync(Package file,string directory){
+        var done=new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var worker=new Thread(delegate(){
+            try{done.SetResult(Download(file,directory));}
+            catch(Exception ex){done.SetException(ex);}
+        }){IsBackground=true};
+        worker.SetApartmentState(ApartmentState.STA);
+        worker.Start();
+        return done.Task;
+    }
+    static string Download(Package file,string directory){
         if(file.Version<=Current)throw new InvalidDataException();
         Directory.CreateDirectory(directory);
         string path=Path.Combine(directory,file.Name);

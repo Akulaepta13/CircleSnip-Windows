@@ -12,7 +12,7 @@ static class UpdatesTest {
         try{Parse(text);}catch(InvalidDataException){return;}
         throw new Exception("Unsafe release accepted");
     }
-    [STAThread] static void Main(string[] args){
+    [MTAThread] static void Main(string[] args){
         string root=Path.Combine(Path.GetTempPath(),"ScreenPick-Test-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try{
@@ -53,13 +53,13 @@ static class UpdatesTest {
             Check(!Updates.Due(profile,cache),"disabled checks");
             Updates.Remember(cache,new Version("0.0.0"));
             Check(Updates.Pending(cache)==null,"no rollback");
-            try{Updates.Download(new Updates.Package{Version=Updates.Current},root);throw new Exception("reinstall");}
+            try{Updates.DownloadAsync(new Updates.Package{Version=Updates.Current},root).GetAwaiter().GetResult();throw new Exception("reinstall");}
             catch(InvalidDataException){}
             Console.WriteLine("PASS stable channel, fixed URL, digest, size, opt-out, cooldown and rollback guard");
             if(Array.IndexOf(args,"--download")>=0){
                 var live=Updates.LatestPackage();
                 Console.WriteLine("GitHub "+live.Name+" "+live.Hash);
-                string path=Updates.Download(live,root);
+                string path=Updates.DownloadAsync(live,root).GetAwaiter().GetResult();
                 using(var stream=File.OpenRead(path))Check(Updates.Matches(stream,live),"download");
                 Check(Updates.HasVersion(path,live.Version) && !Updates.HasVersion(path,new Version("0.0.0")),"Setup version");
                 Console.WriteLine("PASS live package, Windows attachment check and version, no launch");
