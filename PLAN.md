@@ -1,5 +1,10 @@
 # Krusofiya ScreenPick · Roadmap / План
 
+## 1.0.3
+
+- [x] Focus search when opening from a text field / Фокус поиска при вызове Win+Shift+S из поля ввода
+- [x] Test typing during startup and returning to the draft with Esc / Проверка ввода во время запуска и возврата в черновик по Esc (`SearchFocusTest`)
+
 ## 1.0.2
 
 - [x] Daily release check with opt-out and a settings indicator / Ежедневная проверка GitHub, выключатель и индикатор в настройках

@@ -26,7 +26,7 @@ Restore-PackageFile zxing.net 0.16.11 7D39234D668E558B3D374D18116ED57021D7C0DF48
 Copy-Item docs\ZXing-LICENSE.txt,GUIDE.ru.md,PLAN.md,BRAND.md,LICENSE -Destination $bin -Force
 New-Item -ItemType Directory -Path $bin\docs -Force | Out-Null
 $repo='Akulaepta13/CircleSnip-Windows'
-$tag='v1.0.2'
+$tag='v1.0.3'
 foreach($page in 'README.md','README.ru.md'){
     $content=[IO.File]::ReadAllText("$PSScriptRoot\$page")
     $content=$content.Replace('(docs/media/', "(https://raw.githubusercontent.com/$repo/$tag/docs/media/")
@@ -70,6 +70,7 @@ if($Test){
     }
 }
 if($Lab){
+    Build-Target out\SearchFocusTest @('tests\SearchFocusTest.cs','tests\FixtureFocus.cs') @('/target:exe',"/r:$fx\WPF\UIAutomationClient.dll","/r:$fx\WPF\UIAutomationTypes.dll")
     Copy-Item tests\drive.hlsl out
     New-Item -ItemType Directory -Path out\warm5 -Force | Out-Null
     Copy-Item $bin\*.dll -Destination out\warm5 -Force

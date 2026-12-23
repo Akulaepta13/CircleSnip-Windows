@@ -82,7 +82,7 @@ partial class SnipTiming:Form {
                 for(int n=0;n<35 && Overlay("ScreenPick · Кадр")==IntPtr.Zero;n++)await Task.Delay(4);
                 await Task.Delay(58);
                 var nativeBar=Overlay("ScreenPick · Кадр");
-                Check(nativeBar!=IntPtr.Zero && WindowFromPoint(target)==nativeBar && (GetForegroundWindow()==nativeBar || GetForegroundWindow()==window),
+                Check(nativeBar!=IntPtr.Zero && WindowFromPoint(target)==nativeBar && GetForegroundWindow()==nativeBar,
                     "toolbar not active after "+(Now-begin)+" ms, native "+nativeBar+" hit "+WindowFromPoint(target)+" focus "+GetForegroundWindow()+" WPF "+Overlay()+" fixture "+window);
                 Cursor.Position=target;
                 mouse=true;mouse_event(2,0,0,0,IntPtr.Zero);

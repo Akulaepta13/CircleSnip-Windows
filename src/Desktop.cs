@@ -278,17 +278,34 @@ sealed partial class Motion {
         }catch(Exception ex){Shots.Status("Захват недоступен",ex.Message);}
         finally{if(Recording)recordingBar.Show();}
     }
-    void FocusCapture(IntPtr hwnd){
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint from,uint to,bool attach);
+
+    // A shortcut observed by the hook does not grant foreground rights like WM_HOTKEY.
+    static void ActivateCapture(IntPtr hwnd,IntPtr source){
+        var active=GetForegroundWindow();
+        if(active==hwnd || (active!=source && active!=IntPtr.Zero))return;
+        if(SetForegroundWindow(hwnd))return;
+        if(source==IntPtr.Zero || GetForegroundWindow()!=source || IsHungAppWindow(source))return;
+        int pid;
+        uint own=GetCurrentThreadId(),other=GetWindowThreadProcessId(source,out pid);
+        if(other==0 || own==other || !AttachThreadInput(own,other,true))return;
+        try{if(GetForegroundWindow()==source)SetForegroundWindow(hwnd);}
+        finally{AttachThreadInput(own,other,false);}
+    }
+    void FocusCapture(IntPtr hwnd,IntPtr cover=default(IntPtr)){
         SetWindowPos(hwnd,new IntPtr(-1),0,0,0,0,0x13);
-        host.Activate();SetForegroundWindow(hwnd);
+        var source=cover!=IntPtr.Zero && GetForegroundWindow()==cover?cover:previous;
+        ActivateCapture(hwnd,source);
         if(!fastEntry && needsBar){needsBar=false;EnterBar();}
         input.Focus();Keyboard.Focus(input);
         if(GetForegroundWindow()!=hwnd){
             int stamp=version;
             host.Dispatcher.BeginInvoke(DispatcherPriority.Background,(Action)delegate{
                 if(closed || stamp!=version || !host.IsVisible || PrefsOpen || closingPanel || showing || pending)return;
-                if(previous!=IntPtr.Zero && GetForegroundWindow()==previous){
-                    host.Activate();SetForegroundWindow(hwnd);Keyboard.Focus(input);
+                if(source!=IntPtr.Zero && GetForegroundWindow()==source){
+                    ActivateCapture(hwnd,source);Keyboard.Focus(input);
                 }
             });
         }

@@ -2,11 +2,11 @@
 
 Capture a highlight, copy subtitles or look up an object without leaving the video.
 
-**[↓ Install for Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/Krusofiya-ScreenPick-1.0.2-x64-Setup.exe)**　·　[Portable ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/Krusofiya-ScreenPick-1.0.2-x64-Portable.zip)　·　[What’s new in 1.0.2](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.2)　·　[Русский](README.ru.md)
+**[↓ Install for Windows x64](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/Krusofiya-ScreenPick-1.0.3-x64-Setup.exe)**　·　[Portable ZIP](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/Krusofiya-ScreenPick-1.0.3-x64-Portable.zip)　·　[What’s new in 1.0.3](https://github.com/Akulaepta13/CircleSnip-Windows/releases/tag/v1.0.3)　·　[Русский](README.ru.md)
 
-[![Win + Shift + S brings up ScreenPick as waves of light trace the screen edges](docs/media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/ScreenPick.mp4)
+[![Win + Shift + S brings up ScreenPick as waves of light trace the screen edges](docs/media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/ScreenPick.mp4)
 
-**[Watch all seven lessons · 1080p60 · 39 s](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/ScreenPick.mp4)**　·　[Search, translation and screen recording](docs/DEMO.md)
+**[Watch all seven lessons · 1080p60 · 39 s](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/ScreenPick.mp4)**　·　[Search, translation and screen recording](docs/DEMO.md)
 
 ## Your first screenshot
 
@@ -37,6 +37,6 @@ To go back to Snipping Tool, turn off its shortcuts in ScreenPick. If you change
 
 </details>
 
-Windows 10 (1809+) or 11 x64 · .NET Framework 4.8 · Russian UI. Google needs WebView2. Silent MP4 recording needs [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). The build is unsigned. Windows may show a warning. [SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/SHA256SUMS.txt)
+Windows 10 (1809+) or 11 x64 · .NET Framework 4.8 · Russian UI. Google needs WebView2. Silent MP4 recording needs [FFmpeg](GUIDE.ru.md#как-записать-сам-screenpick). The build is unsigned. Windows may show a warning. [SHA-256](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/SHA256SUMS.txt)
 
 [Guide in Russian](GUIDE.ru.md) · [Build & test](docs/BUILD.md) · [Roadmap](PLAN.md) · [Issues](https://github.com/Akulaepta13/CircleSnip-Windows/issues) · [MIT](LICENSE) · [Brand terms](BRAND.md)

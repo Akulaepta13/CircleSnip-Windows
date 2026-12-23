@@ -87,7 +87,7 @@ sealed partial class Motion {
             LocatePanel(request);
             panelTime=Now;
             SetWindowPos(Handle,new IntPtr(-1),bounds.X,bounds.Y,w,h,0x40);
-            SetForegroundWindow(Handle);
+            ActivateCapture(Handle,previous);
             UpdateWindow(Handle);
             owner.BeginInvoke((Action)AnimateEntrance,DispatcherPriority.Render);
             var cursor=Forms.Cursor.Position;
@@ -198,7 +198,7 @@ sealed partial class Motion {
                         pipe.Write(x0);pipe.Write(y0);pipe.Write(x);pipe.Write(y);
                         pipe.Write(edit);pipe.Write(alt);pipe.Write(ctrl);pipe.Write(released);
                         pipe.Write(query.ToString());pipe.Write(enter);
-                        pipe.Write(chosen);
+                        pipe.Write(chosen);pipe.Write(Handle.ToInt64());
                         pipe.Flush();
                     });
                     child.StandardOutput.ReadLine();
@@ -228,10 +228,11 @@ sealed partial class Motion {
         internal int button,x0,y0,x,y,chosen;
         internal bool edit,alt,ctrl,released,enter;
         string query;
+        IntPtr cover;
         internal void Apply(Motion ui){
             if(ui.frozen==null || !ui.host.IsVisible)return;
             ui.host.ShowActivated=true;ui.host.Topmost=true;
-            ui.FocusCapture(new System.Windows.Interop.WindowInteropHelper(ui.host).Handle);
+            ui.FocusCapture(new System.Windows.Interop.WindowInteropHelper(ui.host).Handle,cover);
             if(query.Length>0){
                 ui.input.Text=query;ui.input.CaretIndex=query.Length;
             }
@@ -257,7 +258,7 @@ sealed partial class Motion {
             Console.WriteLine("gesture");
             return new FirstGesture{button=pipe.ReadInt32(),x0=pipe.ReadInt32(),y0=pipe.ReadInt32(),x=pipe.ReadInt32(),y=pipe.ReadInt32(),
                 edit=pipe.ReadBoolean(),alt=pipe.ReadBoolean(),ctrl=pipe.ReadBoolean(),released=pipe.ReadBoolean(),
-                query=pipe.ReadString(),enter=pipe.ReadBoolean(),chosen=pipe.ReadInt32()};
+                query=pipe.ReadString(),enter=pipe.ReadBoolean(),chosen=pipe.ReadInt32(),cover=new IntPtr(pipe.ReadInt64())};
         }
     }
     static BitmapSource ReadPixels(BinaryReader pipe,out IntPtr source,out Drawing.Rectangle bounds,out double started){

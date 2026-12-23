@@ -1,8 +1,8 @@
 # ScreenPick in motion · ScreenPick в действии
 
-[**Download all seven lessons · 1080p60 · 39 s · MP4**](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/ScreenPick.mp4)　·　[Install / Установить](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/Krusofiya-ScreenPick-1.0.2-x64-Setup.exe)　·　[English](../README.md)　·　[Русский](../README.ru.md)
+[**Download all seven lessons · 1080p60 · 39 s · MP4**](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/ScreenPick.mp4)　·　[Install / Установить](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/Krusofiya-ScreenPick-1.0.3-x64-Setup.exe)　·　[English](../README.md)　·　[Русский](../README.ru.md)
 
-[![ScreenPick · Win + Shift + S](media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.2/ScreenPick.mp4)
+[![ScreenPick · Win + Shift + S](media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.3/ScreenPick.mp4)
 
 These animations use the first-run lessons. You can practice on the photo without capturing your desktop, changing your clipboard or sending anything to Google. Search results and translations are examples.
 
