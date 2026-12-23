@@ -31,6 +31,18 @@ sealed partial class Motion {
         return ThreadPool.RegisterWaitForSingleObject(wake,delegate{dispatcher.BeginInvoke(action);},null,Timeout.Infinite,false);
     }
 
+    static string updateCache {get{return Path.ChangeExtension(settingsFile,"updates");}}
+    static DateTime nextCheck;
+    static void CheckWhenIdle(object unused){
+        try{
+            if(DateTime.UtcNow<nextCheck)return;
+            nextCheck=DateTime.UtcNow.AddHours(1);
+            if(!Updates.Due(settingsFile,updateCache) || !DefaultCapture.Installed())return;
+            var check=Process.Start(new ProcessStartInfo(Forms.Application.ExecutablePath,"--check-updates"){
+                UseShellExecute=false,CreateNoWindow=true});
+            if(check!=null)check.Dispose();
+        }catch(IOException){}catch(UnauthorizedAccessException){}catch(System.ComponentModel.Win32Exception){}
+    }
     static bool NeedsGuide(){
         try{return !File.Exists(settingsFile) || Array.IndexOf(File.ReadAllLines(settingsFile),"guide=1")<0;}
         catch(IOException){return true;}catch(UnauthorizedAccessException){return true;}
@@ -113,6 +125,7 @@ sealed partial class Motion {
             var registration=Listen(wake,capture);
             var preferences=Listen(settingsWake,()=>next("settings"));
             var video=Listen(videoWake,()=>next("video"));
+            using(var timer=new System.Threading.Timer(CheckWhenIdle,null,90000,3600000))
             try{Dispatcher.PushFrame(loop);}
             finally{registration.Unregister(null);preferences.Unregister(null);video.Unregister(null);}
             if(request==null)return null;

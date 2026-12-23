@@ -47,7 +47,7 @@ sealed partial class Motion {
             }
         ((Button)view.FindName("guide")).Click+=delegate{Guide(view);};
         ((Button)view.FindName("quit")).Click+=delegate{
-            if(Recording || Shots.Busy || Application.Current.Windows.Cast<Window>().Any(w=>w.IsVisible && w.FindName("stage")!=null)){
+            if(BusyForUpdate()){
                 MessageBox.Show(view,"Завершите запись, сохранение снимка или редактирование.","ScreenPick");
                 return;
             }
@@ -79,14 +79,15 @@ sealed partial class Motion {
             sample.Stop();preferences=null;
             if(host.IsVisible && !closed)input.Focus();
         };
-        var names=new[]{"Клавиши","Снимки","Запись видео","Поиск и перевод","Приватность","Интерфейс"};
+        var names=new[]{"Клавиши","Снимки","Запись видео","Поиск и перевод","Приватность","Интерфейс","Обновления"};
         var paths=new[]{
             "M4,5H20Q22,5 22,7V17Q22,19 20,19H4Q2,19 2,17V7Q2,5 4,5M6,10H6.1M10,10H10.1M14,10H14.1M18,10H18.1M8,15H16",
             "M5,3H19Q21,3 21,5V19Q21,21 19,21H5Q3,21 3,19V5Q3,3 5,3M3,17L8,12 14,18M12,16L17,11 21,15M15,8H15.1",
             "M5 5H13Q15 5 15 7V17Q15 19 13 19H5Q3 19 3 17V7Q3 5 5 5M15 10L21 6V18L15 14",
             "M18,10A8,8 0 1 0 18,10.01M16,16L22,22",
             "M12,2L20,5V11Q20,18 12,22Q4,18 4,11V5ZM9,12L11,14 15,10",
-            "M3,10V5Q3,3 5,3H10M14,3H19Q21,3 21,5V10M21,14V19Q21,21 19,21H14M10,21H5Q3,21 3,19V14M8,12H16M12,8V16"
+            "M3,10V5Q3,3 5,3H10M14,3H19Q21,3 21,5V10M21,14V19Q21,21 19,21H14M10,21H5Q3,21 3,19V14M8,12H16M12,8V16",
+            "M3 10A9 9 0 1 1 5 18 M3 4V10H9 M12 7V17 M8 13L12 17 16 13"
         };
         for(int i=0;i<names.Length;i++){
             var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(paths[i]),Width=24,Height=24,
@@ -112,6 +113,7 @@ sealed partial class Motion {
                 case 3: SearchOptions(rows);break;
                 case 4: PrivacyOptions(rows);break;
                 case 5: AppearanceOptions(rows,replay,play);break;
+                case 6: UpdateOptions(rows);break;
             }
             ((ScrollViewer)view.FindName("pane")).ScrollToTop();
             var page=(StackPanel)view.FindName("page");
@@ -122,7 +124,7 @@ sealed partial class Motion {
                 Fade(page,.58,1,152);
             }
         };
-        menu.SelectedIndex=0;
+        menu.SelectedIndex=updateBadge!=null && updateBadge.Visibility==Visibility.Visible?6:0;
         view.Loaded+=delegate{((ListBoxItem)menu.SelectedItem).Focus();play();};
         view.Show();
     }

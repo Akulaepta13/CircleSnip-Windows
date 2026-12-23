@@ -170,8 +170,8 @@ sealed partial class Motion {
         OpenPrefs();RequirePref(view==preferences,"opened duplicate");
         RequirePref(view.Icon!=null && ((Image)view.FindName("brand")).Source!=null,"branded preferences");
         RequirePref(((Button)view.FindName("quit")).IsVisible,"exit without tray");
-        RequirePref(menu.Items.Count==6,"all six sections");
-        for(int i=0;i<6;i++){
+        RequirePref(menu.Items.Count==7,"all seven sections");
+        for(int i=0;i<menu.Items.Count;i++){
             menu.SelectedIndex=i;view.UpdateLayout();
             RequirePref(rows.ActualWidth>400 && rows.ActualHeight>100,"empty page "+i);
             var item=(ListBoxItem)menu.SelectedItem;

@@ -1,5 +1,11 @@
 # Krusofiya ScreenPick · Roadmap / План
 
+## 1.0.2
+
+- [x] Daily release check with opt-out and a settings indicator / Ежедневная проверка GitHub, выключатель и индикатор в настройках
+- [x] Manual check, skip a version and install on request / Ручная проверка, пропуск версии и установка по нажатию
+- [x] Verify package and wait for Setup before exiting, with recording and editing guards / Проверка пакета, ожидание готовности установщика и защита текущей работы
+
 ## 1.0.1
 
 - [x] Redesigned light and dark lessons, progress and keyboard replay / Обновлённые светлая и тёмная темы обучения, индикатор прогресса и повтор с клавиатуры

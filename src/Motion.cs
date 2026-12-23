@@ -39,6 +39,10 @@ sealed partial class Motion {
     [STAThread] static void Main(string[] args) {
         SetProcessDpiAwarenessContext(new IntPtr(-4));
 #if !PREVIEW && !LOAD
+        if(args.Length==1 && args[0]=="--check-updates"){
+            if(DefaultCapture.Installed())Updates.CheckInBackground(settingsFile,updateCache);
+            return;
+        }
         using(var running=new System.Threading.Mutex(false,@"Local\Krusofiya.ScreenPick.Running"))
             RunDesktop(args);
         return;

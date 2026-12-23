@@ -26,7 +26,7 @@ Restore-PackageFile zxing.net 0.16.11 7D39234D668E558B3D374D18116ED57021D7C0DF48
 Copy-Item docs\ZXing-LICENSE.txt,GUIDE.ru.md,PLAN.md,BRAND.md,LICENSE -Destination $bin -Force
 New-Item -ItemType Directory -Path $bin\docs -Force | Out-Null
 $repo='Akulaepta13/CircleSnip-Windows'
-$tag='v1.0.1'
+$tag='v1.0.2'
 foreach($page in 'README.md','README.ru.md'){
     $content=[IO.File]::ReadAllText("$PSScriptRoot\$page")
     $content=$content.Replace('(docs/media/', "(https://raw.githubusercontent.com/$repo/$tag/docs/media/")
@@ -35,7 +35,7 @@ foreach($page in 'README.md','README.ru.md'){
 }
 Copy-Item docs\ZXing-LICENSE.txt,docs\MEASUREMENTS.md,docs\ALPHA4.md,docs\ALPHA5.md,docs\ALPHA6.md,docs\ALPHA7.md,docs\benchmark.csv -Destination $bin\docs -Force
 $fx="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-$refs=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/r:System.dll','/r:System.Core.dll','/r:System.Xaml.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$bin\Microsoft.Web.WebView2.Core.dll","/r:$bin\Microsoft.Web.WebView2.Wpf.dll","/r:$bin\zxing.dll")
+$refs=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/r:System.dll','/r:System.Core.dll','/r:System.Xaml.dll','/r:System.Runtime.Serialization.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll',"/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$bin\Microsoft.Web.WebView2.Core.dll","/r:$bin\Microsoft.Web.WebView2.Wpf.dll","/r:$bin\zxing.dll")
 $refs+=@('System.Runtime','System.Runtime.WindowsRuntime','System.Runtime.InteropServices.WindowsRuntime') | ForEach-Object { "/r:$fx\$_.dll" }
 $refs+=@('Foundation','Graphics','Media','UI','Globalization','Storage') | ForEach-Object { "/r:$env:WINDIR\System32\WinMetadata\Windows.$_.winmd" }
 function Build-Target($name,$sources,$options) {
@@ -55,6 +55,9 @@ if($Test -or $Lab){
     Copy-Item $bin\*.dll -Destination out -Force
 }
 if($Test){
+    Build-Target out\UpdatesTest @('src\Updates.cs','tests\UpdatesTest.cs') @('/main:UpdatesTest')
+    & ".\out\UpdatesTest.exe"
+    if($LASTEXITCODE){throw 'Test failed UpdatesTest'}
     Build-Target out\RecordingTest @('src\Recording.cs','tests\RecordingTest.cs') @('/define:RECORDING_TEST','/main:RecordingTest')
     & ".\out\RecordingTest.exe"
     if($LASTEXITCODE){throw 'Test failed RecordingTest'}

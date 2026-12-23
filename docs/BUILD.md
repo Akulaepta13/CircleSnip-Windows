@@ -22,6 +22,14 @@ Compile [installer.iss](../installer.iss) with Inno Setup 6.7.3 after building t
 - `.\tests\SetupTest.ps1` temporarily installs the build in a unique directory under out, verifies files, protocol registration and Start shortcuts, then runs the uninstaller. Use an account without ScreenPick installed.
 - See the [Russian guide](../GUIDE.ru.md) for additional checks and [Alpha 7 results](ALPHA7.md) for historical timings.
 
+## Update checks
+
+Installed copies check the latest stable release of `Akulaepta13/CircleSnip-Windows` on GitHub. The resident starts a short-lived check after 90 seconds without a ScreenPick session. The success interval is 24 hours. Failed checks retry at most hourly while running. The local cache stores a version, never a trusted download URL or digest. Installation requires a click. Portable builds check manually and link to the release.
+
+Keep the assembly, Inno Setup and tag versions aligned. The installer must be named `Krusofiya-ScreenPick-X.Y.Z-x64-Setup.exe`. The client requires GitHub’s SHA-256 digest and file size and checks the executable’s numeric version. Both metadata and the download depend on trust in the GitHub repository. There is no independent publisher signature. Forks should change the repository, installer identity and Windows registration before enabling updates.
+
+Run `out\UpdatesTest.exe` after `.\build.ps1 -Test` for offline checks. Add `--download` to test a real stable package in a temporary folder without executing it. The release workflow tests the installer’s readiness signal and background restart in a disposable Windows account.
+
 ## Privacy
 
-Windows OCR, QR and editing work locally. Search loads the Google homepage on the first typed character by default. The query is sent on submit. Translation sends recognized text. Lens sends a PNG. A missed word can trigger an image search. The monitor button sends the entire display. You can disable Google persistently or exclude individual applications. Settings and WebView2 data continue to use `%LOCALAPPDATA%\Krusofiya\CircleSnip` for compatibility. Uninstalling keeps this data, screenshots and videos.
+The GitHub release check sends the application version in the User-Agent header. It can be turned off independently of Google features. Windows OCR, QR and editing work locally. Search loads the Google homepage on the first typed character by default. The query is sent on submit. Translation sends recognized text. Lens sends a PNG. A missed word can trigger an image search. The monitor button sends the entire display. You can disable Google persistently or exclude individual applications. Settings and WebView2 data continue to use `%LOCALAPPDATA%\Krusofiya\CircleSnip` for compatibility. Uninstalling keeps this data, screenshots and videos.

@@ -91,6 +91,7 @@ sealed partial class Motion {
         SetSnipKeys(snipKeys);
 #endif
         InitGestures();
+        ShowUpdateBadge();
     }
     void ActivateKey(string chord){
         activationKey=chord;fromShortcut=true;
@@ -131,6 +132,8 @@ sealed partial class Motion {
                     case "color":color=on;break;
                     case "searchLeft":searchLeft=on;break;
                     case "offline":offline=on;break;
+                    case "updates":automaticUpdates=on;break;
+                    case "skipUpdate":skippedVersion=value;break;
                     case "quiet":quiet=on;break;
                     case "localApp":if(value.Length>0)localApps.Add(value);break;
                     case "light":int power;if(int.TryParse(value,out power))intensity=Math.Max(.15,Math.Min(1.15,power/100.0));break;
@@ -160,6 +163,8 @@ sealed partial class Motion {
                 "editorFirst="+Flag(editorFirst),"previewMs="+Shots.PreviewMs,
                 "videoFps="+videoFps,"recordCursor="+Flag(recordCursor),"videoFolder="+videoFolder,
                 "sort="+Flag(Shots.SortByApp),"clip="+Flag(Shots.ClipboardOnly),"delay="+editDelay};
+            if(!automaticUpdates)lines.Add("updates=0");
+            if(Updates.ParseVersion(skippedVersion)!=null)lines.Add("skipUpdate="+skippedVersion);
             foreach(string app in localApps)lines.Add("localApp="+app);
             File.WriteAllLines(settingsFile,lines);
         }catch(Exception){Notice("Не удалось записать настройки");}

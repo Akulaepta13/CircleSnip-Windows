@@ -1,19 +1,19 @@
 ﻿[Setup]
 AppId=Krusofiya.ScreenPick
 AppName=Krusofiya ScreenPick
-AppVersion=1.0.1
+AppVersion=1.0.2
 AppPublisher=Krusofiya
 AppPublisherURL=https://github.com/Akulaepta13/CircleSnip-Windows
 AppSupportURL=https://github.com/Akulaepta13/CircleSnip-Windows/issues
 AppUpdatesURL=https://github.com/Akulaepta13/CircleSnip-Windows/releases
 AppMutex=Local\Krusofiya.ScreenPick.Running
-VersionInfoVersion=1.0.1.0
+VersionInfoVersion=1.0.2.0
 DefaultDirName={localappdata}\Programs\Krusofiya\ScreenPick
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 MinVersion=10.0.17763
 OutputDir=out
-OutputBaseFilename=Krusofiya-ScreenPick-1.0.1-x64-Setup
+OutputBaseFilename=Krusofiya-ScreenPick-1.0.2-x64-Setup
 SetupIconFile=src\Dove.ico
 UninstallDisplayIcon={app}\ScreenPick.exe
 WizardStyle=modern
@@ -84,6 +84,43 @@ Name: "{userprograms}\{cm:Preferences}"; Filename: "{app}\ScreenPick.exe"; Param
 Filename: "{app}\ScreenPick.exe"; Parameters: "--install"; Flags: nowait skipifsilent
 
 [Code]
+var
+  ResumePath: String;
+
+function InitializeSetup(): Boolean;
+var
+  Key, Folder: String;
+  I: Integer;
+begin
+  Key := ExpandConstant('{param:SCREENPICKUPDATE|}');
+  Result := Key = '';
+  if Result then Exit;
+  if (Length(Key) <> 32) or not WizardSilent then Exit;
+  for I := 1 to Length(Key) do
+    if Pos(Copy(Key, I, 1), '0123456789abcdef') = 0 then Exit;
+  if not RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Krusofiya.ScreenPick_is1', 'InstallLocation', Folder) then Exit;
+  if not FileExists(AddBackslash(Folder) + 'ScreenPick.exe') then Exit;
+  if not CheckForMutexes('Local\Krusofiya.ScreenPick.Running') then Exit;
+  CreateMutex('Local\Krusofiya.ScreenPick.Ready.' + Key);
+  for I := 1 to 300 do begin
+    if not CheckForMutexes('Local\Krusofiya.ScreenPick.Running') then begin
+      ResumePath := AddBackslash(Folder) + 'ScreenPick.exe';
+      Result := True;
+      Exit;
+    end;
+    Sleep(50);
+  end;
+end;
+
+procedure DeinitializeSetup();
+var
+  Code: Integer;
+begin
+  if (ResumePath <> '') and FileExists(ResumePath) then
+    if not Exec(ResumePath, '--background', ExtractFileDir(ResumePath), SW_HIDE, ewNoWait, Code) then
+      Log('Could not restart ScreenPick. Error ' + IntToStr(Code));
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Value: string;

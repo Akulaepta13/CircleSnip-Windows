@@ -1,4 +1,4 @@
-﻿param([string]$Installer = 'out\Krusofiya-ScreenPick-1.0.1-x64-Setup.exe')
+﻿param([string]$Installer = 'out\Krusofiya-ScreenPick-1.0.2-x64-Setup.exe')
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $target = Join-Path "$PWD\out" ('install-' + [guid]::NewGuid().ToString('N'))
@@ -39,11 +39,34 @@ try {
     foreach ($name in 'ScreenPick.exe','WebView2Loader.dll','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.Wpf.dll','zxing.dll','LICENSE','LICENSE.txt','NOTICE.txt','BRAND.md','ZXing-LICENSE.txt') {
         if ((Get-FileHash "$target\$name").Hash -ne (Get-FileHash "bin\$name").Hash) { throw "Changed file: $name" }
     }
-    if ((Get-Item "$target\ScreenPick.exe").VersionInfo.FileVersion -ne '1.0.1.0') { throw 'Version mismatch' }
+    if ((Get-Item "$target\ScreenPick.exe").VersionInfo.FileVersion -ne '1.0.2.0') { throw 'Version mismatch' }
     if ((Get-CaptureEntry) -ne $caps -or (Get-Item "HKCU:\$caps\URLAssociations").GetValue('ms-screenclip') -ne 'Krusofiya.ScreenPick.Clip') { throw 'Missing capture registration' }
     if ((Get-Item "$prog\shell\open\command").GetValue('') -ne ('"' + $target + '\ScreenPick.exe" --screenclip "%1"')) { throw 'Unexpected capture command' }
     if ((Get-Item $prog).GetValueNames() -notcontains 'URL Protocol') { throw 'Missing protocol marker' }
     Write-Output 'PASS per-user install, entry, shortcuts, version, binaries and notices'
+    # Simulate the old resident's lock and let Setup replace the actual test installation.
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $token = [Guid]::NewGuid().ToString('N')
+        $running = [Threading.Mutex]::new($false, 'Local\Krusofiya.ScreenPick.Running')
+        $ready = $null
+        try {
+            $replace = Start-Process -FilePath (Resolve-Path $Installer).Path -ArgumentList "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SCREENPICKUPDATE=$token" -WindowStyle Hidden -PassThru
+            for ($i=0; $i -lt 200 -and !$replace.HasExited; $i++) {
+                if ([Threading.Mutex]::TryOpenExisting("Local\Krusofiya.ScreenPick.Ready.$token",[ref]$ready)) { break }
+                Start-Sleep -Milliseconds 100
+            }
+            if (!$ready) { throw 'Setup did not acknowledge the running application' }
+            $ready.Dispose()
+        } finally { $running.Dispose() }
+        if (!$replace.WaitForExit(60000) -or $replace.ExitCode -ne 0) { throw 'Update failed' }
+        Start-Sleep -Seconds 2
+        $resumed = @(Get-Process -Name ScreenPick -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$target\ScreenPick.exe" })
+        if ($resumed.Count -ne 1) { throw 'Setup did not resume the test installation' }
+        Stop-Process -InputObject $resumed[0] -ErrorAction Stop
+        if (!$resumed[0].WaitForExit(5000)) { throw 'Test instance still running' }
+        if ((Get-ItemProperty $reg).InstallLocation.TrimEnd('\') -ne $target -or (Get-CaptureEntry) -ne $caps) { throw 'Update changed registered path' }
+        Write-Output 'PASS update acknowledgement, in-place install, background restart and handler registration'
+    }
 } finally {
     if (Test-Path -LiteralPath "$target\unins000.exe") {
         Invoke-Package "$target\unins000.exe" ''
