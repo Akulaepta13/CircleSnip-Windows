@@ -12,8 +12,9 @@ using System.Threading.Tasks;
 
 // Only a version number is cached. Installation always fetches fresh metadata from the fixed repository.
 internal static class Updates {
-    internal const string Repository="https://github.com/Akulaepta13/CircleSnip-Windows";
-    const string Latest="https://api.github.com/repos/Akulaepta13/CircleSnip-Windows/releases/latest";
+    internal const string Repository="https://github.com/Akulaepta13/Krusofiya-ScreenPick";
+    // Repository and asset IDs survive a rename. Never follow a repository redirect.
+    const string Releases="https://api.github.com/repositories/1508581719/releases/";
     internal static readonly Version Current=new Version(Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
 
     [DataContract] sealed class Release {
@@ -26,14 +27,15 @@ internal static class Updates {
         [DataMember] public string name {get;set;}
         [DataMember] public string state {get;set;}
         [DataMember] public string digest {get;set;}
+        [DataMember] public long id {get;set;}
         [DataMember] public long size {get;set;}
     }
     internal sealed class Package {
         internal Version Version;
         internal string Hash;
-        internal long Size;
+        internal long Size,AssetId;
         internal string Name {get{return "Krusofiya-ScreenPick-"+Version+"-x64-Setup.exe";}}
-        internal string Url {get{return Repository+"/releases/download/v"+Version+"/"+Name;}}
+        internal string Url {get{return Releases+"assets/"+AssetId;}}
     }
     internal static Version ParseVersion(string value){
         Version number;
@@ -48,12 +50,12 @@ internal static class Updates {
         if(file.Version==null)throw new InvalidDataException();
         foreach(var a in release.assets){
             if(a==null || a.name!=file.Name)continue;
-            if(file.Hash!=null || a.state!="uploaded" || a.size<=0 || a.size>64*1024*1024 ||
+            if(file.Hash!=null || a.id<=0 || a.state!="uploaded" || a.size<=0 || a.size>64*1024*1024 ||
                 a.digest==null || a.digest.Length!=71 || !a.digest.StartsWith("sha256:",StringComparison.Ordinal))
                 throw new InvalidDataException();
             file.Hash=a.digest.Substring(7);
             foreach(char c in file.Hash)if(!Uri.IsHexDigit(c))throw new InvalidDataException();
-            file.Size=a.size;
+            file.Size=a.size;file.AssetId=a.id;
         }
         if(file.Hash==null)throw new InvalidDataException();
         return file;
@@ -70,6 +72,7 @@ internal static class Updates {
             var request=(HttpWebRequest)WebRequest.Create(address);
             request.UserAgent="Krusofiya-ScreenPick/"+Current;
             request.AllowAutoRedirect=false;
+            if(hop==0 && download)request.Accept="application/octet-stream";
             request.Timeout=request.ReadWriteTimeout=12000;
             request.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             using(var response=(HttpWebResponse)request.GetResponse()){
@@ -95,7 +98,7 @@ internal static class Updates {
     }
     internal static Package LatestPackage(){
         using(var json=new MemoryStream()){
-            Fetch(Latest,json,1024*1024,false);
+            Fetch(Releases+"latest",json,1024*1024,false);
             json.Position=0;
             return Parse(json);
         }

@@ -18,11 +18,14 @@ static class UpdatesTest {
         try{
             string profile=Path.Combine(root,"settings.ini"),cache=Path.Combine(root,"last");
             var sample="{\"tag_name\":\"v1.10.2\",\"draft\":false,\"prerelease\":false,\"assets\":[{"+
-                "\"name\":\"Krusofiya-ScreenPick-1.10.2-x64-Setup.exe\",\"state\":\"uploaded\",\"size\":3,"+
+                "\"id\":4294967297,\"name\":\"Krusofiya-ScreenPick-1.10.2-x64-Setup.exe\",\"state\":\"uploaded\",\"size\":3,"+
                 "\"browser_download_url\":\"https://example.org/other.exe\",\"digest\":\"sha256:"+Hash+"\"}]}";
             var package=Parse(sample);
-            Check(package.Version>new Version("1.9.9") && package.Url==Updates.Repository+
-                "/releases/download/v1.10.2/Krusofiya-ScreenPick-1.10.2-x64-Setup.exe","fixed package URL");
+            Check(package.Version>new Version("1.9.9") && package.Url==
+                "https://api.github.com/repositories/1508581719/releases/assets/4294967297","pinned asset ID");
+            Reject(sample.Replace("4294967297","0"));
+            Reject(sample.Replace("4294967297","-1"));
+            Reject(sample.Replace("\"id\":4294967297,",""));
             Reject(sample.Replace("false","true"));
             Reject(sample.Replace("1.10.2","1.10.2-alpha"));
             Reject(sample.Replace("1.10.2","01.10.2"));

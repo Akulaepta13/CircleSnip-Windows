@@ -1,8 +1,8 @@
 # ScreenPick in motion · ScreenPick в действии
 
-[**Download all seven lessons · 1080p60 · 39 s · MP4**](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/ScreenPick.mp4)　·　[Install / Установить](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/Krusofiya-ScreenPick-1.0.4-x64-Setup.exe)　·　[English](../README.md)　·　[Русский](../README.ru.md)
+[**Download all seven lessons · 1080p60 · 39 s · MP4**](https://github.com/Akulaepta13/Krusofiya-ScreenPick/releases/download/v1.0.5/ScreenPick.mp4)　·　[Install / Установить](https://github.com/Akulaepta13/Krusofiya-ScreenPick/releases/download/v1.0.5/Krusofiya-ScreenPick-1.0.5-x64-Setup.exe)　·　[English](../README.md)　·　[Русский](../README.ru.md)
 
-[![ScreenPick · Win + Shift + S](media/edge.webp)](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v1.0.4/ScreenPick.mp4)
+[![ScreenPick · Win + Shift + S](media/edge.webp)](https://github.com/Akulaepta13/Krusofiya-ScreenPick/releases/download/v1.0.5/ScreenPick.mp4)
 
 These animations use the first-run lessons. You can practice on the photo without capturing your desktop, changing your clipboard or sending anything to Google. Search results and translations are examples.
 
@@ -59,7 +59,7 @@ These animations use the first-run lessons. You can practice on the photo withou
 
 ---
 
-[**Live Google results · Запись с настоящей выдачей Google · 21 s**](https://github.com/Akulaepta13/CircleSnip-Windows/releases/download/v0.1.0-alpha.7/CircleSnip.mp4)
+[**Live Google results · Запись с настоящей выдачей Google · 21 s**](https://github.com/Akulaepta13/Krusofiya-ScreenPick/releases/download/v0.1.0-alpha.7/CircleSnip.mp4)
 
 This earlier recording shows scripted gestures with live Google results in CircleSnip, the former name of ScreenPick.<br>
 Архивная запись седьмой альфы под прежним именем CircleSnip. Жесты воспроизводит тест, результаты возвращает Google.

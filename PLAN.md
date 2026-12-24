@@ -1,5 +1,10 @@
 # Krusofiya ScreenPick · Roadmap / План
 
+## 1.0.5
+
+- [x] Move the project to Krusofiya-ScreenPick and keep the legacy update channel / Перенос репозитория с сохранением канала обновлений для 1.0.4
+- [x] Fetch releases by repository and asset ID / Проверка версии и загрузка установщика по числовым идентификаторам GitHub
+
 ## 1.0.4
 
 - [x] Register the downloaded installer on an STA worker / Регистрация установщика в Windows в выделенном потоке STA

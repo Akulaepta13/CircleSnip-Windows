@@ -25,8 +25,8 @@ Restore-PackageFile microsoft.web.webview2 1.0.4402.50 CE932A5FC2E49A050839434EE
 Restore-PackageFile zxing.net 0.16.11 7D39234D668E558B3D374D18116ED57021D7C0DF482801F1E1DB4F1DB9314EC3 @('lib/net48/zxing.dll')
 Copy-Item docs\ZXing-LICENSE.txt,GUIDE.ru.md,PLAN.md,BRAND.md,LICENSE -Destination $bin -Force
 New-Item -ItemType Directory -Path $bin\docs -Force | Out-Null
-$repo='Akulaepta13/CircleSnip-Windows'
-$tag='v1.0.4'
+$repo='Akulaepta13/Krusofiya-ScreenPick'
+$tag='v1.0.5'
 foreach($page in 'README.md','README.ru.md'){
     $content=[IO.File]::ReadAllText("$PSScriptRoot\$page")
     $content=$content.Replace('(docs/media/', "(https://raw.githubusercontent.com/$repo/$tag/docs/media/")
